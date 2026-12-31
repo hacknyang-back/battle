@@ -1,3 +1,4 @@
+import {installSprint} from './sprint-ui.mjs';
 import {installSea} from './sea-ui.mjs';
 import {begin,advance,choices,stats,saveStats} from './personal.mjs';
 import {aiPanel} from './ai-panel.mjs';
@@ -98,7 +99,7 @@ const ai=aiPanel({
 function updateStats(write=false) {
   if(write) persistent=saveStats(personal);
   set('personal','내 최고 '+(personal.best===null?'—':money(personal.best)+'점')+' · '+personal.attempts+'회 도전'+(persistent?'':' · 저장 불가'));
-  $('toSea').disabled=live;
+  $('toSea').disabled=live;$('toSprint').disabled=live;
   $('mine').disabled=!personal.last||live;
 }
 function displayPlayer(c) {
@@ -390,7 +391,7 @@ $('motion').onchange=()=>document.body.classList.toggle('still',$('motion').chec
 $('motion').onchange();
 document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()});
 document.addEventListener('keydown',e=>{
-  if(!$('seaApp').hidden||document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||
+  if(!$('race').hidden||!$('seaApp').hidden||document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||
      e.target.closest('input,textarea,select,summary,a')) return;
   if(live){
     if(match.controller==='relay') return;
@@ -406,4 +407,5 @@ document.addEventListener('keydown',e=>{
 });
 loadGame();
 installSea({getCat:()=>cat,find,face,stop,live:()=>live});
+installSprint({getCat:()=>cat,live:()=>live,stop});
 window.readyAt=performance.now();

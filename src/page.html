@@ -14,7 +14,7 @@
 </div></header>
 <main class="wrap">
   <nav class="modes" aria-label="경기 방식">
-    <button id="toSea">군도 탐험 ↗</button><button id="watch">관전</button><button id="human">직접 플레이</button>
+    <button id="toSprint" hidden>냥이 경마 ↗</button><button id="toSea">군도 탐험 ↗</button><button id="watch">관전</button><button id="human">직접 플레이</button>
     <button id="aiMenu" aria-haspopup="dialog">내 AI</button>
     <button id="mine">내 경기 다시 보기</button><span id="personal"></span>
   </nav>
@@ -104,6 +104,31 @@
   </section>
   <details id="log"><summary>지금까지의 경기 기록</summary><ol></ol></details>
 </main>
+<main id="race" hidden>
+  <nav id="rNav" aria-label="경마">
+    <button id="rExit">← 막배섬</button>
+    <h1><span>G02 · 냥이 경마</span>막판 질주</h1>
+    <label><input type="checkbox" id="rStill"> 모션 줄이기</label>
+    <button id="rHelp">규칙</button><button id="rHistory">일지 · 복구</button><button id="rLobby">경기 준비</button>
+  </nav>
+  <div id="rWarning" role="alert"></div><div id="rMsg" role="status"></div>
+  <div id="rGrid">
+    <section aria-label="경주로" style="min-width:0">
+      <div id="rTiming"></div>
+      <div id="rTrack"></div>
+      <div id="rStory" aria-live="polite"></div>
+      <div id="rControls" hidden>
+        <button id="rFirst">처음</button><button id="rPrev">이전</button>
+        <button class="rPrimary" id="rPlay">재생</button><button id="rNext">다음</button>
+        <input type="range" min="0" max="6" value="0" id="rSeek" aria-label="경마 재생 위치">
+        <select id="rSpeed" aria-label="경마 배속"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      </div>
+    </section>
+    <section id="rSide" aria-label="참가 및 선택"></section>
+  </div>
+  <section id="rNotes" hidden></section>
+</main>
+<dialog id="raceDialog" aria-label="경마 메뉴"></dialog>
 <main id="seaApp" hidden>
   <nav aria-label="군도 경기">
     <button id="seaExit">← 막배섬</button>

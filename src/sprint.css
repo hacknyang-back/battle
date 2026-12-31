@@ -1,0 +1,124 @@
+#toSprint{background:#ffce60;color:#17364b;border-color:#efb742}
+#race,#raceDialog{color:#17364b;font-size:15px;line-height:1.48;overflow-wrap:anywhere}
+#race{max-width:1280px;margin:auto;padding:12px 18px 38px;--label:122px;--read:103px}
+#race h1,#race h2,#raceDialog h2{letter-spacing:-.05em;line-height:1.25}
+#race h1{font-size:27px}#race h1 span{font-size:14px;color:#087768;display:block;margin:0}
+#race h2,#raceDialog h2{font-size:21px;margin:4px 0 8px}
+#race button,#race select,#raceDialog button,#raceDialog select{background:#fffefa;border:1px solid #cbded9;padding:7px 12px;min-height:44px;font-size:14px;border-radius:12px}
+#race button:hover:not(:disabled),#raceDialog button:hover{border-color:#119682;box-shadow:0 1px 4px #10394e19}
+#race button:disabled{opacity:.55;cursor:default}
+#race .rPrimary,#raceDialog .rPrimary{background:#00776a;color:white;border-color:#00776a}
+#race .rGold{background:#ffd060;color:#183649;border-color:#e4b342}
+#race :focus-visible,#raceDialog :focus-visible{outline:3px solid #e89325;outline-offset:2px}
+.rFlex,#rNav,#rTiming,#rControls,.rRoads,#rSteps{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#rNav{margin-bottom:12px}#rNav h1{margin-right:auto}
+#rNav label{font-size:13px}#rNav input{vertical-align:middle}
+#rTiming{background:#15394b;border-radius:17px 17px 0 0;padding:10px 14px;color:#aee2da;font-size:13px;justify-content:space-between}
+#rTiming b{color:white;font-size:17px}
+#rTiming .rNow{color:#ffda78}
+.rRoads span{font-size:12px;color:white;text-align:center;border:1px solid #618490;border-radius:8px;padding:4px 6px}
+.rRoads .rActive{background:#ffda78;color:#17364b;font-weight:bold;border-color:#ffda78}
+.rRoads .fog{color:#9bbabd}
+#rGrid{display:grid;grid-template-columns:minmax(0,1fr) 334px;gap:14px;align-items:start}
+#rTrack,#rSide,#rNotes{background:#fffefa;border-radius:18px;border:1px solid #d2ded9;min-width:0}
+#rTrack{overflow:hidden;border-radius:0 0 16px 16px}
+.rSky{height:clamp(58px,9vh,96px);background:linear-gradient(#88d9e8,#ffefc1);position:relative;overflow:hidden}
+.rSky svg{position:absolute;inset:0;width:100%;height:100%}
+.rSky b{position:absolute;left:3%;top:20%;font:900 italic 16px Arial;color:#154152;letter-spacing:.02em;transform:rotate(-3deg);background:#fff8dc;padding:3px 10px;box-shadow:0 4px #25595c61}
+.rSky em{color:#00816f}.rSky span{position:absolute;right:9%;bottom:-4px;font-size:41px;color:#d95639}
+.rLane,.rRuler{display:grid;grid-template-columns:var(--label) minmax(0,1fr) var(--read);align-items:stretch}
+.rLane{min-height:clamp(55px,7.9vh,78px);border-top:1px solid #d7e4dd}
+.rLane:nth-child(3){background:#fff1c6}
+.rLabel,.rNumbers{display:flex;align-items:center;gap:6px;padding:4px 6px;line-height:1.25;font-variant-numeric:tabular-nums}
+.rLabel{border-left:5px solid var(--silk)}.rLabel strong{font-size:14px;white-space:nowrap}
+.rLane[data-rank="1"] strong{background:#ffcd50;border-radius:7px;padding:4px 2px}
+.rLabel b,.rLabel small,.rNumbers small{display:block}
+.rLabel small,.rNumbers small{font-size:12px;color:#497071;margin-top:3px}
+.rNumbers{flex-direction:column;align-items:end;justify-content:center;gap:0;font-size:14px}
+.rGrass{position:relative;background-color:#7fc19b;background-image:repeating-linear-gradient(115deg,#fff1 0 25px,transparent 25px 50px)}
+.rLane:nth-child(odd) .rGrass{background-color:#70b390}
+.rLane:nth-child(3) .rGrass{box-shadow:inset 0 2px #ffe17a,inset 0 -2px #ffe17a}
+#rTrack[data-ground=M] .rGrass{background-color:#c29170}
+#rTrack[data-ground=H] .rGrass{background-color:#8cb18a;background-image:repeating-linear-gradient(50deg,#fff2 0 12px,transparent 12px 32px)}
+#rTrack[data-ground=W] .rGrass{background-color:#55b6aa;background-image:repeating-linear-gradient(-7deg,transparent 0 14px,#fff2 14px 16px,transparent 16px 28px)}
+.rRuler{background:#235153;color:#fff8da;line-height:24px;font-size:12px;text-align:center}
+.rRuler>div{position:relative}
+.rScale{position:absolute;inset:0 14px 0 68px}
+.rGrass .rScale{background:linear-gradient(to right,#ffffff60 1px,transparent 1px) 0 0 / calc(100% / 6) 100%;border-right:1px solid #fff7}
+.rScale i{position:absolute;transform:translateX(-50%);font:600 12px/24px Arial}
+.rRunner{width:70px;height:54px;position:absolute;top:50%;transform:translate(-96%,-50%);z-index:1}
+.rRunner svg{width:100%;height:100%;display:block;overflow:visible}
+.rRunner img{width:41%;aspect-ratio:1;position:absolute;left:27%;top:0;object-fit:cover;border-radius:50%;border:2px solid var(--silk);background:#ffedb6}
+.rFinish{position:absolute;top:0;bottom:0;width:8px;background:repeating-conic-gradient(#273947 0 25%,white 0 50%) 0 0/8px 8px;transform:translateX(-1px)}
+.running .hoof{animation:rStride .24s ease-in-out infinite alternate}
+.running .h0,.running .h3{animation-direction:alternate-reverse}
+.running .rRunner img{animation:rRide .24s infinite alternate}
+@keyframes rStride{from{transform:rotate(-24deg)}to{transform:rotate(25deg)}}
+@keyframes rRide{to{transform:translateY(8%) rotate(7deg)}}
+#rSide{padding:16px;display:flex;flex-direction:column;gap:10px}
+#rMsg:not(:empty),#rWarning:not(:empty),.rTip{background:#fff0cc;color:#82400e;border-radius:10px;padding:9px 11px;font-size:14px}
+#rMsg:not(:empty),#rWarning:not(:empty){margin-bottom:8px}
+#rSide p,#raceDialog p{margin:4px 0}
+#rSide small,#rNotes small{color:#3b6b6b}
+#rSide .rWide,#raceDialog .rWide{width:100%;margin:3px 0}
+#race .rMove{display:flex;width:100%;text-align:left;justify-content:space-between;line-height:1.45;padding:8px 10px;margin-top:6px;background:#eaf6f0}
+#race .rMove b{display:block;font-size:16px}
+#race .rMove span:last-child{text-align:right}
+#race .rMove:disabled{background:#f0eeeb;opacity:1;color:#786d63;border-style:dashed}
+#race .rMove:disabled small{color:#924834}
+#rStory{padding:12px 16px;background:#183e50;color:white;border-radius:15px;margin-top:9px}
+#rStory b{color:#ffdc80}#rStory p{font-size:14px;margin-top:2px}
+#rControls{margin-top:10px;justify-content:center}
+#rControls input{flex:1;min-width:90px;accent-color:#00776a;cursor:pointer;min-height:28px}
+#rControls button,#rControls select{padding:4px 9px}
+#raceDialog{max-width:min(94vw,540px);width:100%;max-height:86vh}
+#raceDialog h2{margin-right:auto}
+#raceDialog input,#rSide input,#rSide textarea{width:100%;min-width:0;display:block;margin:6px 0;padding:8px;border:1px solid #b0cfca;border-radius:9px;background:white;font-size:16px;color:#15394b}
+#rSide select{max-width:100%}
+#rNotes{margin-top:12px;padding:12px 16px;font-size:14px}
+#rSteps{margin:8px 0}
+#rNotes p{margin:5px 0}
+#race summary{font-size:14px}
+@media(max-width:1100px){
+  #race{--label:103px;--read:88px;padding:8px}
+  #rGrid{grid-template-columns:minmax(0,1fr) 303px;gap:8px}
+  .rNumbers,.rLabel b{font-size:12px}
+  .rRoads{gap:3px}#rTiming{padding:8px;gap:4px}.rRoads span{padding:3px}
+}
+@media(max-width:900px){
+  #race{max-width:760px}
+  #rGrid{grid-template-columns:100%;gap:8px}
+  #rSide{padding:12px;gap:6px}
+  #rNav h1{font-size:21px}#rNav button{font-size:13px;padding:4px 8px}
+  #rNav{gap:4px;margin-bottom:7px}
+  #rTiming b{font-size:15px}
+  .rLane{min-height:52px}
+  #rSide .rWide{margin:2px 0}
+}
+@media(max-width:620px){
+  #race{padding:6px;--label:77px;--read:75px;font-size:14px}
+  #race h1{font-size:19px}#race h1 span{font-size:11px}
+  #rNav label{font-size:12px}#rNav button{font-size:12px;padding:4px 6px}
+  #rTiming{font-size:11px;padding:6px 8px}
+  #rTiming b{font-size:13px}.rRoads{width:100%;justify-content:space-between}
+  .rRoads span{flex:1;font-size:11px;white-space:nowrap;padding:2px 0}
+  .rLane{min-height:41px}.rSky{height:34px}.rSky b{font-size:10px}.rSky span{font-size:22px}
+  .rScale{left:45px;right:8px}.rRunner{width:47px;height:36px}
+  .rRuler,.rScale i{font-size:10px;line-height:19px}
+  .rLabel,.rNumbers{padding:2px;gap:2px}
+  .rLabel{border-left-width:3px}.rLabel strong,.rLabel b,.rNumbers{font-size:11px}
+  .rLabel small,.rNumbers small{font-size:10px;margin-top:1px}
+  .rNumbers{gap:0}
+  #rStory{padding:8px 11px;margin-top:5px;font-size:13px}#rStory p{font-size:12px}
+  #rControls{gap:4px;margin-top:5px}#rControls input{width:100%;min-width:100%;order:-1;margin:0}
+  #rControls button,#rControls select{font-size:12px;padding:4px 7px}
+  #race .rMove{margin-top:4px;padding:6px 7px;font-size:12px}#race .rMove b{font-size:14px}
+  #rSide{padding:9px}#rSide h2{font-size:17px;margin:0}
+  #race .rTip{font-size:13px;padding:6px 9px}
+}
+@media(max-width:359px){
+  #race{--label:69px;--read:68px}.rLabel small{font-size:9px}.rNumbers{font-size:10px}
+  .rLabel strong{font-size:10px}.rLabel b{font-size:10px}.rLane[data-rank="1"] strong{padding:2px 0}
+  #rNav h1{font-size:17px}
+}
+.running .hoof,.running .rRunner img{animation-play-state:var(--run-state,running)}
