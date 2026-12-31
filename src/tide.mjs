@@ -138,6 +138,14 @@ function candidate(n,seed,index,fixed) {
 export function createWorld(profile,seed,fixed=false) {
   if(![8,25,50].includes(profile)||typeof seed!=='string'||!/^[-A-Za-z0-9]{1,64}$/.test(seed))throw Error('지도 조건 오류');
   if(profile===8)return waterway(seed==='X'||seed!=='Y'&&draw([fork,seed],2)===0);
+  // Curated tutorials use a public layout and explicitly scripted weather.
+  if(profile===25&&/^scene-(close|wave|scout)-[01]$/.test(seed)) {
+    const w=createWorld(25,'Beacon');
+    const [,scene,bit]=seed.split('-'),ids=Object.keys(w.nodes);
+    const [a,b,start,kind]=scene==='close'?[5,6,4,'close']:scene==='wave'?[9,11,13,'wave']:[9,11,14,'close'];
+    w.events=[{id:1,key:edgeKey(ids[a],ids[b]),zone:1,kind,start,end:start+3,alert:start-2,prob:70,hit:bit==='1'}];
+    return w;
+  }
   for(let i=0;i<64;i++) {
     const w=candidate(profile,seed,i,fixed);
     if(w)return {...w,attempts:i+1,fallback:null};

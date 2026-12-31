@@ -14,7 +14,7 @@
 </div></header>
 <main class="wrap">
   <nav class="modes" aria-label="경기 방식">
-    <button id="watch">관전</button><button id="human">직접 플레이</button>
+    <button id="toSea">군도 탐험 ↗</button><button id="watch">관전</button><button id="human">직접 플레이</button>
     <button id="aiMenu" aria-haspopup="dialog">내 AI</button>
     <button id="mine">내 경기 다시 보기</button><span id="personal"></span>
   </nav>
@@ -104,6 +104,40 @@
   </section>
   <details id="log"><summary>지금까지의 경기 기록</summary><ol></ol></details>
 </main>
+<main id="seaApp" hidden>
+  <nav aria-label="군도 경기">
+    <button id="seaExit">← 막배섬</button>
+    <select id="seaModes" aria-label="섬 고르기"><option value="8">갈라진 물길</option><option value="25">미지의 군도</option><option value="50">폭풍의 군도</option></select>
+    <button id="seaShow">시범 관전</button><button id="seaStart" class="strong">직접 플레이</button>
+    <button id="seaAI" hidden>내 AI</button><button id="seaHistory">일지 · 복구</button><button id="seaHelp">규칙</button>
+  </nav>
+  <section class="seaStats" aria-label="항해 현황">
+    <div id="seaCat"></div><div>남은 시간<b id="seaClock"></b></div>
+    <div>가방 가치<b id="seaBag"></b></div><div>짐 무게<b id="seaLoad"></b></div>
+    <div id="seaDeadlines"></div>
+  </section>
+  <p id="seaWarning" role="alert"></p><p id="seaMessage" role="status"></p>
+  <div class="seaLayout">
+    <section class="seaAtlas">
+      <div class="seaLine"><strong id="seaZone"></strong><span id="seaTitle"></span></div>
+      <svg id="seaMap" role="img" aria-label="발견한 길과 항구. 길과 보물 목록에서도 확인할 수 있어요."></svg>
+      <div class="seaLine seaTools">
+        <button id="seaHome">내 냥이로</button><button id="seaPorts">항구 보기</button>
+        <select id="seaZones" aria-label="구역 살펴보기"></select>
+        <button id="seaZoom" aria-label="확대">＋</button><button id="seaMinus" aria-label="축소">−</button>
+        <details><summary>이동</summary><div id="seaPan"></div></details>
+      </div>
+    </section>
+    <section class="seaSide">
+      <b class="seaRule">⚑ 배에 오르기 1시간</b>
+      <div id="seaPanel" aria-live="polite"></div>
+      <div id="seaDeck"></div>
+    </section>
+  </div>
+  <div id="seaPair" hidden></div>
+  <section id="seaEvents"></section>
+</main>
+<dialog id="seaDialog" aria-label="군도 메뉴"></dialog>
 <dialog id="aiSetup" aria-labelledby="aiTitle">
   <div class="dialogtop"><h2 id="aiTitle">내 AI로 한 판</h2><button class="close" aria-label="닫기">✕</button></div>
   <p>지금 쓰는 채팅에 관찰을 붙여넣고, 답으로 받은 행동 하나를 여기로 옮기세요. 최대 12수예요.</p>

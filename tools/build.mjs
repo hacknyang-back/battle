@@ -17,9 +17,10 @@ const {outputFiles:[script]}=await build({
   entryPoints:['src/viewer.mjs'],bundle:true,write:false,minify:true,charset:'utf8',target:'es2022'
 });
 const read=f=>readFileSync('src/'+f,'utf8');
-const css=read('style.css')+read('play.css')+read('ai.css');
-const html=read('page.html').replace('/*style*/',()=>css)
+const css=read('style.css')+read('play.css')+read('ai.css')+read('sea.css');
+let html=read('page.html').replace('/*style*/',()=>css)
   .replace('/*pictures*/',()=>JSON.stringify(pictures)).replace('/*viewer*/',()=>script.text);
+html=html.replace('</head>', '<!-- '+readFileSync('node_modules/@noble/hashes/LICENSE','utf8')+' -->\n</head>');
 const hashes=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([,code])=>
   "'sha256-"+createHash('sha256').update(code.replaceAll('\r\n','\n')).digest('base64')+"'");
 assert.equal(hashes.length,2);

@@ -1,3 +1,4 @@
+import {installSea} from './sea-ui.mjs';
 import {begin,advance,choices,stats,saveStats} from './personal.mjs';
 import {aiPanel} from './ai-panel.mjs';
 import {review} from './analysis.mjs';
@@ -97,6 +98,7 @@ const ai=aiPanel({
 function updateStats(write=false) {
   if(write) persistent=saveStats(personal);
   set('personal','내 최고 '+(personal.best===null?'—':money(personal.best)+'점')+' · '+personal.attempts+'회 도전'+(persistent?'':' · 저장 불가'));
+  $('toSea').disabled=live;
   $('mine').disabled=!personal.last||live;
 }
 function displayPlayer(c) {
@@ -388,7 +390,7 @@ $('motion').onchange=()=>document.body.classList.toggle('still',$('motion').chec
 $('motion').onchange();
 document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()});
 document.addEventListener('keydown',e=>{
-  if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||
+  if(!$('seaApp').hidden||document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||
      e.target.closest('input,textarea,select,summary,a')) return;
   if(live){
     if(match.controller==='relay') return;
@@ -403,4 +405,5 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();
 });
 loadGame();
+installSea({getCat:()=>cat,find,face,stop,live:()=>live});
 window.readyAt=performance.now();
