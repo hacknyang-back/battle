@@ -41,7 +41,7 @@ const layout=async()=>{
 };
 const viewport=async(width,height)=>{await p.setViewportSize({width,height});await layout()};
 const open=async()=>{
-  if(process.argv.includes('--preview'))await p.locator('#toSprint').evaluate(e=>e.hidden=false);
+  assert(await p.locator('#toSprint').isVisible());
   await click('toSprint');await p.waitForSelector('#race');
 };
 async function metrics(){

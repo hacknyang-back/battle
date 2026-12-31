@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {setTimeout as delay} from 'node:timers/promises';
 
 // Playwright는 기본적으로 각 탭에 초점을 강제한다. 이 검사는 별도 임시 프로필에서 실시한다.
-// Exercise the new player's pause with the same isolated Chrome launch as the original.
+// Check replay pause and live completion during a real tab switch.
 const parent=realpathSync(resolve('dist'));
 const profile=mkdtempSync(resolve(parent,'tab-'));
 const proc=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',[
@@ -44,7 +44,7 @@ try {
   for(let i=0;i<40 && !await read('!!document.querySelector("#marker")');i++) await delay(100);
   assert.equal(await read('document.hidden'),false);
   const click=id=>read("document.getElementById('"+id+"').click()");
-  if(process.argv.includes('--preview'))await read("document.getElementById('toSprint').hidden=false");
+  assert(await read("!document.getElementById('toSprint').hidden"));
   async function background(ms){
     const {targetId:blank}=await send('Target.createTarget',{url:'about:blank'});
     await delay(200);assert.equal(await read('document.hidden'),true);
