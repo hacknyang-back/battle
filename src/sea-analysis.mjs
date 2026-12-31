@@ -9,8 +9,8 @@ export function finishByBot(run,policy) {
   while(run.record.end.score===null)run=apply(run,bot.decide(observe(run.w,run.s)));
   return run;
 }
-export function showBot(profile,cat,policy,seed) {
-  return finishByBot(start({profile,cat,seed,mode:'bot',model:names[policy]}),policy);
+export function showBot(profile,cat,policy,seed,generator) {
+  return finishByBot(start({profile,cat,seed,generator,mode:'bot',model:names[policy]}),policy);
 }
 // Retain one representative for the same physical state. No claim of optimality on large maps.
 export async function bestFound(w,frames,cancel) {

@@ -1,4 +1,4 @@
-import {createWorld,generator,fog,pad,fork,game} from './tide.mjs';
+import {createWorld,generator,legacy,versionFor,fog,pad,fork,game} from './tide.mjs';
 import {init,step,result,observe} from './archipelago.mjs';
 import roster from '../fixtures/roster.json' with {type:'json'};
 
@@ -9,15 +9,15 @@ const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}
 export function check(ok,msg){if(!ok)throw Error(msg)}
 export const freshSeed=()=>crypto.randomUUID().replaceAll('-','');
 const text=v=>typeof v==='string'&&/^[\p{L}\p{N} ._()+-]{1,48}$/u.test(v)&&v.trim()===v;
-export function start({profile,seed=freshSeed(),id=crypto.randomUUID(),cat,mode='direct',model='미확인',effort='미확인',
+export function start({profile,seed=freshSeed(),generator:version=versionFor(profile,seed),id=crypto.randomUUID(),cat,mode='direct',model='미확인',effort='미확인',
   attempt='first',parent=null,after=0}) {
   check(typeof id==='string'&&uuid.test(id)&&roster.cats.some(c=>c.id===cat),'경기 또는 냥이 오류');
   check(['demo','direct','ai','bot'].includes(mode)&&['first','retry','branch','sample'].includes(attempt),'참가 부문 오류');
   check(text(model)&&text(effort)&&!/(sk-|ghp_|github_pat_|AKIA|api[_-]?key)/i.test(model+' '+effort),'모델과 강도는 개인 정보 없이 1~48자로 적어 주세요.');
   check((mode==='demo')===(attempt==='sample')&&Number.isSafeInteger(after)&&after>=0&&after<profile&&
     (attempt==='branch'?typeof parent==='string'&&uuid.test(parent)&&id!==parent:parent===null&&after===0),'분기 정보 오류');
-  const w=createWorld(profile,seed),s=init(w);
-  const record={format:'voyage/1',game:w.game,generator,observation:fog,profile,seed,id,cat,mode,model,effort,attempt,parent,after,
+  const w=createWorld(profile,seed,false,version),s=init(w);
+  const record={format:'voyage/1',game:w.game,generator:version,observation:fog,profile,seed,id,cat,mode,model,effort,attempt,parent,after,
     turns:[],notes:[],paused:false,end:result(w,s)};
   return {w,s,record,frames:[s]};
 }
@@ -50,7 +50,7 @@ export function restore(raw) {
   check(typeof raw==='string'&&size(raw)<=65536,'개인 파일은 64 KiB까지예요.');
   let r;
   try{r=JSON.parse(raw)}catch{throw Error('파일이 끊겼거나 JSON이 아니에요.')}
-  check(r?.format==='voyage/1'&&r.observation===fog&&r.generator===generator&&r.game===(r.profile===8?fork:game),'알 수 없는 기록 버전입니다. 원본을 보관하세요.');
+  check(r?.format==='voyage/1'&&r.observation===fog&&[legacy,generator].includes(r.generator)&&r.game===(r.profile===8?fork:game),'알 수 없는 기록 버전입니다. 원본을 보관하세요.');
   check(typeof r.seed==='string'&&typeof r.id==='string'&&typeof r.cat==='string','경기 식별 필드 오류');
   check(Array.isArray(r.turns)&&r.turns.length<=30&&Array.isArray(r.notes)&&r.notes.length<=270,'기록 길이 오류');
   let run=start(r),i=0;
@@ -69,7 +69,7 @@ export function restore(raw) {
 export function branch(run,after) {
   const r=run.record;
   check(r.end.score!==null&&after>=0&&after<run.s.d,'결말 뒤에 선택을 바꾸세요.');
-  let b=start({profile:r.profile,seed:r.seed,cat:r.cat,attempt:'branch',parent:r.id,after});
+  let b=start({profile:r.profile,seed:r.seed,generator:r.generator,cat:r.cat,attempt:'branch',parent:r.id,after});
   for(const a of r.turns.slice(0,after))b=apply(b,a.action,'prefix');
   return b;
 }

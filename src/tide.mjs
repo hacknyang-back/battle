@@ -1,6 +1,7 @@
 import {sha256} from '@noble/hashes/sha2.js';
 
-export const game='archipelago/1', generator='tide/1', fog='fog/1', fork='fork-test/1';
+export const game='archipelago/1', generator='tide/2', legacy='tide/1', fog='fog/1', fork='fork-test/1';
+export const versionFor=(profile,seed)=>profile===8||seed==='Beacon'||/^scene-/.test(seed)?legacy:generator;
 export const titles={8:'갈라진 물길',25:'미지의 군도',50:'폭풍의 군도'};
 export const goods=[['진주',1,3000],['금괴',2,7000],['루비',3,9000],['왕관',4,15000]];
 export const sequence=n=>Array.from({length:n},(_,i)=>i);
@@ -89,7 +90,18 @@ function cargo(w,ids,R,rand) {
     }
   }
 }
+// Static traffic proxy, before any player moves. Count treasure-to-port paths.
+function traffic(w) {
+  const counts=new Map(w.edges.map(e=>[e,0]));
+  for(const p of w.ports) {
+    const routes=paths(w,p.at);
+    for(const item of Object.values(w.items))
+      for(const edge of routes.get(item.at))counts.set(edge,counts.get(edge)+1);
+  }
+  return counts;
+}
 function weather(w,R,key) {
+  const counts=key[1]===generator?traffic(w):null;
   const first=sequence(R).filter(r=>r===0||w.edges.some(e=>[w.nodes[e.a],w.nodes[e.b]].includes(r)&&[w.nodes[e.a],w.nodes[e.b]].includes(0)));
   const near=(e,p)=>!!other(e,p);
   const targets=stream(key,'target'), strength=stream(key,'strength'), fate=stream(key,'outcome');
@@ -103,7 +115,13 @@ function weather(w,R,key) {
       e=>Object.values(w.items).some(p=>near(e,p.at))][(i+2)%3];
     const origin=i?targets(R):first[targets(first.length)];
     const favored=i?eligible.filter(focus):eligible.filter(e=>first.includes(e.zone));
-    const pool=favored.length?favored:eligible;
+    let pool=favored.length?favored:eligible;
+    if(counts) {
+      const pearl=Object.values(w.items)[0].at;
+      const score=e=>i?counts.get(e):Number(near(e,pearl)&&!near(e,w.start))*100+counts.get(e);
+      const peak=Math.max(...pool.map(score));
+      pool=pool.filter(e=>score(e)===peak);
+    }
     let options;
     for(let j=0;j<R;j++) {
       options=pool.filter(e=>e.zone===(origin+j)%R);
@@ -114,8 +132,8 @@ function weather(w,R,key) {
   }
   return true;
 }
-function candidate(n,seed,index,fixed) {
-  const R=n/5, key=[game,generator,n,seed,index];
+function candidate(n,seed,index,fixed,version) {
+  const R=n/5, key=[game,version,n,seed,index];
   const ids=shuffle(sequence(100),stream(key,'alias')).slice(0,n).map(i=>'N'+pad(i));
   const w={game,profile:n,limit:R===5?20:30,capacity:R===5?6:8,start:ids[0],edges:[],nodes:{},ports:[],items:{},events:[]};
   ids.forEach((p,i)=>w.nodes[p]=Math.floor(i/5));
@@ -129,13 +147,15 @@ function candidate(n,seed,index,fixed) {
   if(w.ports.some(p=>!alternate.has(p.at)||!paths(w,w.start,other(routes.get(p.at)[0],w.start)).has(p.at)))return;
   for(const e of routes.get(w.ports.at(-1).at))e.safe=true;
   cargo(w,ids,R,stream(key,'loot'));
-  const lanes=shuffle(w.edges.filter(e=>!e.safe),stream(key,'lanes'));
+  const pearl=Object.values(w.items)[0].at;
+  const lanes=shuffle(w.edges.filter(e=>!e.safe&&(version===legacy||other(e,w.start)!==pearl)),stream(key,'lanes'));
   for(const e of lanes.splice(0,6*R/5))e.cost=2;
   for(const e of lanes.splice(0,4*R/5))e.cap=3;
   if(!weather(w,R,key))return;
   return w;
 }
-export function createWorld(profile,seed,fixed=false) {
+export function createWorld(profile,seed,fixed=false,version=versionFor(profile,seed)) {
+  if(![legacy,generator].includes(version)||version===generator&&versionFor(profile,seed)===legacy)throw Error('지도 버전 오류');
   if(![8,25,50].includes(profile)||typeof seed!=='string'||!/^[-A-Za-z0-9]{1,64}$/.test(seed))throw Error('지도 조건 오류');
   if(profile===8)return waterway(seed==='X'||seed!=='Y'&&draw([fork,seed],2)===0);
   // Curated tutorials use a public layout and explicitly scripted weather.
@@ -147,10 +167,10 @@ export function createWorld(profile,seed,fixed=false) {
     return w;
   }
   for(let i=0;i<64;i++) {
-    const w=candidate(profile,seed,i,fixed);
+    const w=candidate(profile,seed,i,fixed,version);
     if(w)return {...w,attempts:i+1,fallback:null};
   }
-  const backup=candidate(profile,'reserve',0,true);
+  const backup=candidate(profile,'reserve',0,true,version);
   if(!backup)throw Error('예비 지도 오류');
   return {...backup,attempts:64,fallback:'구조 검사 64회 실패'};
 }

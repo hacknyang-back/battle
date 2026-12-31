@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "test": "node tests/engine.mjs && node tools/verify-sprint.mjs && node tests/relay.mjs && node tests/viewer.mjs && node tests/visibility.mjs && node tests/play.mjs && node tests/relay-browser.mjs && npm.cmd run test:sea",
-    "test:sea": "node tests/archipelago.mjs && node tests/sea-scenes.mjs && node tests/sea-relay.mjs && node tests/sea-audit.mjs && node tests/sea-browser.mjs && node tests/sea-tab.mjs"
+    "test:sea": "node tests/archipelago.mjs && node tests/sea-depth.mjs && node tests/sea-scenes.mjs && node tests/sea-relay.mjs && node tests/sea-audit.mjs && node tests/sea-browser.mjs && node tests/sea-tab.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

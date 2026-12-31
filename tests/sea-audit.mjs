@@ -86,7 +86,7 @@ for(const code of ['DEV','VAL']){
     for(const c of [t.pairs,t.safe])for(const pair of [...c.wins,...c.losses,...c.misses]){
       replayPair(pair);
       for(const r of pair){
-        const replay=showBot(n,'neo',r.policy,r.seed);
+        const replay=showBot(n,'neo',r.policy,r.seed,set.generator);
         assert.deepEqual(replay.s.actions,r.actions);
       }
     }

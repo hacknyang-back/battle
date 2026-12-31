@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import {performance} from 'node:perf_hooks';
-import {createWorld,draw,paths,sequence,game,generator} from '../src/tide.mjs';
+import {createWorld,draw,paths,sequence,game,generator,legacy} from '../src/tide.mjs';
 import {init,step,observe,result,sum} from '../src/archipelago.mjs';
 import {pilot,version,names} from '../src/sea-bots.mjs';
+const suiteVersion=id=>['DEV','VAL'].includes(id)?legacy:generator;
 export function replayPair(pair) {
   for(const r of pair) {
     const profile=Number(r.seed.split('-')[1]);
-    const w=createWorld(profile,r.seed);
+    const w=createWorld(profile,r.seed,false,suiteVersion(r.seed.split('-')[0]));
     const s=r.actions.reduce((state,a)=>step(w,state,a),init(w));
     assert.equal(result(w,s).score,r.score);assert.equal(+s.boarded,r.boarded);
   }
@@ -27,14 +28,14 @@ function simulation(w,seed,policy,repetition){
     while(result(w,s).score===null)s=step(w,s,bot.decide(observe(w,s)));
   }catch(e){error=e.message}
   const r=result(w,s);
-  return {game,generator,profile:w.profile,seed,policy,version,repetition,score:r.score,boarded:+s.boarded,
+  return {game,generator:suiteVersion(seed.split('-')[0]),profile:w.profile,seed,policy,version,repetition,score:r.score,boarded:+s.boarded,
     empty:+(s.boarded&&r.score===0),miss:+(r.status==='missed'),incomplete:+(r.score===null),error,
     decisions:s.d,dropped:sum(w,s.lost,'weight'),scouts:s.scanned.length,...bot.stats,actions:s.actions,ms:round(performance.now()-before)};
 }
 function evaluate(id,n) {
   const rows=[],maps=[];
   for(const i of sequence(100)){
-    const seed=seedName(id,n,i),w=createWorld(n,seed),route=paths(w,w.start);
+    const seed=seedName(id,n,i),w=createWorld(n,seed,false,suiteVersion(id)),route=paths(w,w.start);
     maps.push({seed,attempt:w.attempts,reserve:w.fallback,ports:w.ports.map(p=>route.get(p.at).length),
       zones:w.events.map(e=>e.zone),hits:w.events.filter(e=>e.hit).length});
     for(const policy of Object.keys(names))for(const j of sequence(policy==='random'?5:1))rows.push(simulation(w,seed,policy,j));
@@ -73,9 +74,9 @@ function compare(rows,id,n,a,b){
     wins:cases(([r,s])=>r.score>s.score),losses:cases(([r,s])=>r.score<s.score),misses:cases(([r])=>!r.boarded)};
 }
 export function runSuite(id,report=false) {
-  assert(['DEV','VAL'].includes(id));
+  assert(['DEV','VAL','DEV2','VAL2'].includes(id));
   mkdirSync(out,{recursive:true});
-  const summary={id,version,game,generator};
+  const summary={id,version,game,generator:suiteVersion(id)};
   for(const n of [25,50]) {
     const file=out+id+n+'.json';
     const {maps,rows}=report?JSON.parse(readFileSync(file)):evaluate(id,n);

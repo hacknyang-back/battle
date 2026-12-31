@@ -98,7 +98,7 @@ export function installSea({getCat,find,face,stop,live}) {
   }
   function begin(mode,same=false,model='미확인',effort='미확인') {
     const r=run.record;
-    const n=start({profile,cat:getCat().id,mode,model,effort,seed:same?r.seed:undefined,attempt:same?'retry':'first'});
+    const n=start({profile,cat:getCat().id,mode,model,effort,seed:same?r.seed:undefined,generator:same?r.generator:undefined,attempt:same?'retry':'first'});
     load(persist(n));
   }
   function resume(n) {
@@ -240,7 +240,7 @@ export function installSea({getCat,find,face,stop,live}) {
         btn('새 바다',()=>guard(()=>begin('direct'))));
       if(r.mode==='ai')panel.append(btn('내 AI로 재도전',()=>guard(()=>begin('ai',true,r.model,r.effort))));
       if(r.mode==='direct'||r.mode==='ai'){
-        const group=store.rows.filter(t=>t.profile===r.profile&&t.seed===r.seed&&t.mode===r.mode&&intervention(t)===intervention(r)&&t.attempt===r.attempt);
+        const group=store.rows.filter(t=>t.profile===r.profile&&t.seed===r.seed&&t.generator===r.generator&&t.mode===r.mode&&intervention(t)===intervention(r)&&t.attempt===r.attempt);
         panel.append(el('p','같은 지도·부문·도전 유형의 보관 기록 '+group.length+'회 · 최고 '+money(Math.max(0,...group.map(x=>x.end.score??0)))));
       }
       if(!report)panel.append(btn('사후 전경 분석',analyse));
