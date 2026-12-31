@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node tests/engine.mjs && node tests/viewer.mjs && node tests/visibility.mjs && node tests/play.mjs"
+    "test": "node tests/engine.mjs && node tools/verify-sprint.mjs && node tests/relay.mjs && node tests/viewer.mjs && node tests/visibility.mjs && node tests/play.mjs && node tests/relay-browser.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

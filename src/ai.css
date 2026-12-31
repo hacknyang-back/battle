@@ -1,0 +1,35 @@
+#aiMenu{background:#193d56;color:white}
+#aiSetup{width:min(540px,94vw)}
+#aiSetup p,#aiPanel p{font-size:14px;margin:6px 0}
+#newAI{display:grid;gap:9px;margin-top:14px}
+#newAI label{font-size:14px}
+#newAI input,#aiPanel textarea{display:block;width:100%;border-radius:10px;border:1px solid #a7bdbc;padding:11px;font:inherit;background:#fbfcfa;color:var(--navy)}
+#newAI input{margin-top:5px}
+#launchAI,#copyTurn,#accept{background:var(--teal);color:white;padding:0 13px}
+#aiList button{background:#f1f7f6;width:100%;margin-top:7px;font-size:14px;padding:9px}
+#aiList button,#pilot,#newAI,#aiPanel p{overflow-wrap:anywhere}
+#aiInfo{margin-top:12px;border-top:1px solid #ffffff55;padding-top:11px}
+#aiInfo b{font-size:15px;color:#ffdd83}
+#aiInfo p,#proof{font-size:13px;line-height:1.45;margin:4px 0;min-height:0}
+#aiPanel{padding:14px 16px;min-width:0}
+.aiRow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#aiPanel button,#exchange summary,#exchange label{font-size:14px}
+#aiPanel #answer{flex:1;min-width:140px;resize:vertical;font-size:14px}
+#checkAnswer,#alternatives button{background:#ffda79;padding:0 10px}
+#aiPanel #allowed{font:13px/1.5 Consolas,monospace;white-space:pre-wrap}
+#aiPanel #aiFeedback{font-weight:bold;color:var(--teal)}
+#aiPanel .red{color:#962c19!important}
+.utilities{gap:4px}
+.utilities button,#exchange summary{min-height:35px;font-size:13px;padding:6px 8px;background:#ebf3f1}
+#exchange[open]{width:100%}
+#exchange input{max-width:100%;font-size:13px}
+#alternatives button{margin:3px}
+@media(max-width:900px){
+  #aiPanel{padding:10px}
+  #aiPanel #answer{flex-basis:100%;order:-1}
+  #aiPanel button,#exchange summary{font-size:13px}
+  #aiInfo{margin-top:6px;padding-top:6px}
+  #aiInfo p,#proof{font-size:12px}
+  .modes #personal{font-size:11px}
+  #aiPanel p{font-size:13px}
+}

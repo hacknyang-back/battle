@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src SCRIPT_HASHES; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>보물섬 대탈출 · HackNyang Arena</title>
 <style>/*style*/</style>
 </head>
@@ -15,6 +15,7 @@
 <main class="wrap">
   <nav class="modes" aria-label="경기 방식">
     <button id="watch">관전</button><button id="human">직접 플레이</button>
+    <button id="aiMenu" aria-haspopup="dialog">내 AI</button>
     <button id="mine">내 경기 다시 보기</button><span id="personal"></span>
   </nav>
   <section class="heading">
@@ -52,6 +53,7 @@
       </div>
       <p id="verdict"></p>
       <button id="inspect" hidden>승부가 갈린 수 보기 ↓</button>
+      <div id="aiInfo" hidden><b id="division"></b><p id="pilot"></p><span id="proof"></span></div>
     </section>
     <section class="player card" aria-label="경기 재생" id="player">
       <div class="timeline"><strong id="turn"></strong><input id="seek" type="range" min="0" max="12" step="1" aria-label="재생 위치"><span>끝</span></div>
@@ -65,6 +67,27 @@
     <section class="player card" id="direct" hidden>
       <div id="actionBar"><strong id="decision"></strong><button id="leave">그만하기</button></div>
       <div id="choices"></div>
+    </section>
+    <section class="player card" id="aiPanel" hidden aria-label="AI 행동 전달">
+      <div class="aiRow">
+        <button id="copyTurn">① 관찰 복사</button>
+        <textarea id="answer" rows="1" placeholder="② AI의 답 하나를 붙여넣기" aria-label="AI의 답" spellcheck="false" autocomplete="off"></textarea>
+        <button id="checkAnswer">답 확인</button>
+        <button id="accept" disabled>③ 확정</button>
+      </div>
+      <p id="aiFeedback" role="status"></p>
+      <div id="manualCopy" hidden><textarea rows="4" readonly aria-label="직접 복사할 요청"></textarea></div>
+      <p id="allowed"></p>
+      <div class="aiRow utilities">
+        <button id="retryTurn">수정 요청 복사</button>
+        <button id="handoff">사람이 선택</button>
+        <button id="pauseAI">중단 후 이어하기</button>
+        <details id="exchange"><summary>JSON 교환</summary>
+          <button id="downloadTurn">요청 저장</button>
+          <label>응답 읽기 <input type="file" id="replyFile" accept=".json,application/json"></label>
+        </details>
+      </div>
+      <div id="override" hidden><p>사람이 고른 수는 개입으로 남아요. 이후 수는 다시 AI에게 전달하세요.</p><div id="alternatives"></div></div>
     </section>
   </div>
   <div id="compare" class="card" hidden>
@@ -81,6 +104,21 @@
   </section>
   <details id="log"><summary>지금까지의 경기 기록</summary><ol></ol></details>
 </main>
+<dialog id="aiSetup" aria-labelledby="aiTitle">
+  <div class="dialogtop"><h2 id="aiTitle">내 AI로 한 판</h2><button class="close" aria-label="닫기">✕</button></div>
+  <p>지금 쓰는 채팅에 관찰을 붙여넣고, 답으로 받은 행동 하나를 여기로 옮기세요. 최대 12수예요.</p>
+  <p>아레나 가입·키 없이 수동으로 전달해요. 자동 호출 0회, 비용 0원이에요. 외부 채팅의 이용 조건은 따로 확인하세요.</p>
+  <p>수정까지 최대 24번 물어보세요. 답은 한 번에 2,048바이트까지예요. 시간 제한은 없고 ‘중단 후 이어하기’로 멈출 수 있어요.</p>
+  <form id="newAI">
+    <label>모델 이름 <input id="model" required maxlength="60" autocomplete="off" placeholder="예시 · GPT, Claude, Gemini, 로컬 모델"></label>
+    <label>추론 강도 <input id="effort" required maxlength="60" value="미확인" autocomplete="off"></label>
+    <p>사용자가 입력한 정보예요. 키와 개인 정보는 쓰지 마세요. 이 브라우저에 최대 10판을 저장하며 미완료 경기를 우선 보관해요.</p>
+    <p>사람이 답을 바꾸거나 대신 고르면 ‘사람이 선택’을 누르세요. AI에 다시 물어볼 때는 한 수에 한 번 ‘수정 요청 복사’를 쓰세요.</p>
+    <button id="launchAI">선택한 냥이로 시작</button>
+  </form>
+  <p id="setupMessage" role="status"></p>
+  <section id="aiList" aria-label="AI 경기 기록"></section>
+</dialog>
 <dialog id="chooser" aria-labelledby="chooseTitle">
   <div class="dialogtop"><h2 id="chooseTitle">출전 냥이 선택</h2><button class="close" aria-label="닫기">✕</button></div>
   <p>모든 냥이의 능력은 같아요.</p>

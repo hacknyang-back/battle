@@ -13,7 +13,7 @@ export function record(meta,actions,interruption=null) {
   const {run_id,mascot_id,nickname,controller,branch=null} = meta;
   check(id(run_id) && ids.has(mascot_id), '경기 또는 캐릭터 ID 오류');
   check(typeof nickname === 'string' && nickname.length <= 48, '별명 오류');
-  check(['design','near/1','return/1','human'].includes(controller), '조종자 오류');
+  check(['design','near/1','return/1','human','relay'].includes(controller), '조종자 오류');
   check(Array.isArray(actions) && actions.length <= island.rules.limit, '행동 수 오류');
   let state = init();
   const frames = [state];
@@ -30,7 +30,8 @@ export function record(meta,actions,interruption=null) {
   }
   const end = result(state);
   if (end.status === 'playing') {
-    check(['cancelled','budget','connection','invalid'].includes(interruption), '중단 사유 누락');
+    check(['cancelled','budget','connection','invalid'].includes(interruption) ||
+      (controller==='relay' && interruption==='paused'), '중단 사유 누락');
     end.status = 'incomplete';
   } else check(interruption === null,'종료 후 중단');
   return {...format,run_id,mascot_id,nickname,controller,branch:structuredClone(branch),

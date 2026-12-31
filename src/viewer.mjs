@@ -1,4 +1,5 @@
 import {begin,advance,choices,stats,saveStats} from './personal.mjs';
+import {aiPanel} from './ai-panel.mjs';
 import {review} from './analysis.mjs';
 import {island, result, bridgeBlocks} from './island.mjs';
 import {record,replay} from './replay.mjs';
@@ -85,6 +86,14 @@ for(const button of document.querySelectorAll('.close')) button.onclick=()=>butt
 
 const personal=stats();
 let live=false, origin=null, forecast=null, report=null, persistent=true;
+const ai=aiPanel({
+  getCat:()=>cat, stop, actionName, exit:loadGame,
+  enter(game,position){
+    origin=null;
+    live=game.end.score===null;
+    openMatch(game,position);
+  }
+});
 function updateStats(write=false) {
   if(write) persistent=saveStats(personal);
   set('personal','내 최고 '+(personal.best===null?'—':money(personal.best)+'점')+' · '+personal.attempts+'회 도전'+(persistent?'':' · 저장 불가'));
@@ -213,20 +222,25 @@ function showReport() {
 function renderMode() {
   document.body.classList.toggle('live',live);
   const human=match.controller==='human';
-  const ended=!!match.end && turn===match.actions.length;
+  const relay=match.controller==='relay';
+  const ended=match.end?.score!=null && turn===match.actions.length;
   if(ended && !report) showReport();
-  const manual=human||!!origin;
+  const manual=human||!!origin||relay;
   $('game').parentElement.hidden=manual;
   $('modeName').hidden=!manual;
-  set('modeName',origin?'가상 분기 · 연습':live?'직접 플레이':'내 경기 다시 보기');
+  set('modeName',origin?'가상 분기 · 연습':relay?(live?'AI 수동 전달':'AI 경기 기록'):live?'직접 플레이':'내 경기 다시 보기');
+  $('aiMenu').disabled=live;
+  $('aiMenu').setAttribute('aria-pressed',String(relay));
+  $('aiPanel').hidden=!relay||!live;
+  $('aiInfo').hidden=!relay;
   $('pick').disabled=live;
   $('human').disabled=live;
   $('watch').disabled=live;
   $('human').setAttribute('aria-pressed',String(human));
-  $('watch').setAttribute('aria-pressed',String(!human));
+  $('watch').setAttribute('aria-pressed',String(!manual));
   $('player').hidden=live;
-  $('direct').hidden=!live;
-  if(live) renderChoices();
+  $('direct').hidden=!live||relay;
+  if(live && human) renderChoices();
   $('prediction').hidden=manual || !!match.branch || forecast!==null || turn>0;
   const guess=forecast==='yes'?'돌아온다':'놓친다';
   set('verdict',!forecast||forecast==='skip'?'':'내 예측 · '+guess+(ended?((forecast==='yes')===(match.end.status==='boarded')?' ✓ 적중':' · 빗나감'):''));
@@ -277,6 +291,11 @@ function loadGame() {
 }
 
 function describe(i) {
+  if(match.controller==='relay') {
+    if(!i) return ['AI 선수 준비!', '관찰을 복사한 뒤 사용 중인 채팅에 붙여넣으세요.'];
+    const [title,detail]=hint(i);
+    return [title,ai.byTurn(i)+' · '+detail];
+  }
   if(match.controller==='human') return hint(i);
   const s=match.frames[i];
   const {status,score,unbanked,weight}=result(s);
@@ -370,8 +389,9 @@ $('motion').onchange();
 document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()});
 document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||
-     e.target.closest('input,select,summary,a')) return;
+     e.target.closest('input,textarea,select,summary,a')) return;
   if(live){
+    if(match.controller==='relay') return;
     if(!e.repeat && /^[1-6]$/.test(e.key)) $('choices').children[Number(e.key)-1]?.click();
     if(e.repeat && ['Enter',' '].includes(e.key)) e.preventDefault();
     return;
