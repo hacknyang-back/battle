@@ -1,6 +1,6 @@
 import {titles,other} from './tide.mjs';
 import {observe,result} from './archipelago.mjs';
-import {archive,apply,branch,start,restore,note,intervention,request} from './voyage.mjs';
+import {archive,apply,branch,start,restore,note,intervention,request,authorize,reply,notesAt} from './voyage.mjs';
 import {reviewSea} from './rescue.mjs';
 import {demo,scenes} from './scenes.mjs';
 import {chart,zone,bulletin,routes,label} from './sea-chart.mjs';
@@ -61,7 +61,7 @@ export function installSea({getCat,find,face,stop,live}) {
   }
   function newView(z,id){return {zone:z,center:id,x:0,y:0,zoom:1}}
   function focus(z,id) {
-    view=newView(z,id);paint();
+    view=newView(z,id);if(ongoing()&&run.record.mode==='ai')render();else paint();
   }
   function own() {
     const s=frame();focus(run.w.nodes[s.at],s.at);
@@ -242,6 +242,96 @@ export function installSea({getCat,find,face,stop,live}) {
       b.dataset.action=a.id;grid.append(b);
     }
     panel.append(grid);
+  }
+  $('seaAI').onclick=()=>{
+    const name=el('input'),effort=el('input'),feedback=el('p');
+    function field(title,input,value){
+      const label=el('label',title);
+      input.value=value;input.maxLength=48;input.autocomplete='off';label.append(input);return label;
+    }
+    popup('내 AI · 수동 전달',
+      el('p','한 번에 한 행동만 복사해 주세요. 최대 '+run.w.limit+'번 결정하며 한 결정당 수정 요청은 1회입니다. 자동 호출은 없어요. 외부 채팅의 요금과 한도는 별도예요.'),
+      el('p','사용자 신고로 저장해요. 키와 개인 정보는 적지 마세요. 사람이 고른 답은 사람이 선택으로 남겨 주세요.'),
+      field('모델 이름',name,''),field('추론 강도',effort,'미확인'),feedback,
+      btn('선택한 냥이로 시작',()=>{try{begin('ai',false,name.value.trim(),effort.value.trim())}catch(e){feedback.textContent=e.message}},'strong'));
+  };
+  function aiControls(v) {
+    const q=request(run),version=revision,token=Symbol(),accept=authorize(run,token);
+    const box=el('div'),input=el('textarea'),message=el('p'),file=el('input');
+    let preview=null,serial=0;
+    const valid=()=>box.isConnected&&version===revision;
+    const invalid=()=>{serial++;preview=null;approve.disabled=true;message.textContent=''};
+    const failures=()=>notesAt(run).filter(s=>s.startsWith('bad')).length;
+    function reject(code) {
+      const errors={'bad-format':'형식 또는 크기를 확인하세요.','bad-id':'다른 경기 또는 지난 결정입니다.','bad-action':'현재 허용되지 않은 행동입니다.'};
+      invalid();
+      guard(()=>{run=persist(note(run,errors[code]?code:'bad-format'))});
+      message.textContent=(errors[code]??errors['bad-format'])+(failures()>=2?' 두 번 거절됐어요. 중단하거나 사람이 선택하세요.':'');
+      update();
+    }
+    function checkAnswer(raw,chat) {
+      if(!valid()||failures()>=2)return;
+      invalid();
+      try{
+        const action=reply(raw,q,chat);
+        preview={protocol:q.protocol,run_id:q.run_id,decision_id:q.decision_id,action};
+        message.textContent=q.decision_id+' · '+action+' · '+label(v,action)+' / '+q.legal.find(a=>a.id===action).cost+'시간';
+        approve.disabled=false;
+      }catch(e){reject(e.message)}
+    }
+    async function copy(retry) {
+      invalid();
+      if(retry) {
+        if(!guard(()=>run=persist(note(run,'retry'))))return;
+        update();
+      }
+      const prompt=(retry?'이전 답을 고쳐 주세요. ':'')+'승선한 보물만 점수입니다. 외부 도구 없이 legal의 id 하나만 출력하세요.\n'+JSON.stringify(q);
+      try{
+        await navigator.clipboard.writeText(prompt);
+        if(valid())message.textContent='현재 관찰을 복사했어요.';
+      }catch{
+        if(valid()){
+          fallback.hidden=false;fallback.value=prompt;fallback.focus();fallback.select();
+          message.textContent='선택된 관찰을 직접 복사하세요.';
+        }
+      }
+    }
+    const approve=btn('확정',()=>{
+      if(!valid()||!preview)return;
+      guard(()=>{const next=accept(run,token,preview).run;invalid();change(next)});
+    },'strong');
+    const retry=btn('수정 요청 복사',()=>copy(true));
+    const checkButton=btn('답 확인',()=>checkAnswer(input.value,true));
+    const fallback=el('textarea');
+    fallback.hidden=true;fallback.readOnly=true;fallback.setAttribute('aria-label','직접 복사할 군도 관찰');
+    message.role='status';
+    const handoff=btn('사람이 선택',()=>{invalid();hand=true;render()});
+    input.rows=1;input.placeholder='행동 ID 하나';input.setAttribute('aria-label','군도 AI 답');
+    input.oninput=invalid;
+    file.type='file';file.accept='.json';file.setAttribute('aria-label','군도 응답 파일');
+    file.onchange=async()=>{
+      invalid();const n=serial,f=file.files[0];if(!f)return;
+      file.value='';input.value='';
+      if(f.size>2048)return reject('bad-format');
+      try{
+        const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+        if(valid()&&serial===n)checkAnswer(text,false);
+      }catch{if(valid()&&serial===n)reject('bad-format')}
+    };
+    function update(){
+      retry.disabled=failures()!==1||notesAt(run).includes('retry');
+      input.disabled=checkButton.disabled=file.disabled=failures()>=2;
+      if(input.disabled)message.textContent='두 번 거절됐어요. 중단하거나 사람이 선택하세요.';
+    }
+    if(hand) {
+      panel.append(el('p','사람 개입으로 기록합니다. 선택 뒤에는 다시 AI에게 전달하세요.'),btn('입력으로 돌아가기',()=>{hand=false;render()}));
+      direct(v);return;
+    }
+    box.append(el('b',q.decision_id+' · '+run.record.model+' / '+run.record.effort+' · 사용자 신고'),
+      el('p',q.legal.map(a=>a.id+' '+a.cost+'h').join(' · ')),btn('관찰 복사',()=>copy(false)),fallback,input,
+      checkButton,approve,message,retry,handoff,
+      info('참가용 JSON 교환',btn('요청 저장',()=>download('turn-'+q.decision_id+'.json',JSON.stringify(q))),file));
+    panel.append(box);approve.disabled=true;update();
   }
   function render() {
     const s=frame(),v=current(),r=run.record,cat=find(r.cat),isLive=ongoing(),end=result(run.w,s);
