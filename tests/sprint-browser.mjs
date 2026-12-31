@@ -72,6 +72,19 @@ try{
     JSON.parse(readFileSync('tests/sea-v1.json')),start({profile:50,cat:'neo',seed:'protect'}).record])];
   await p.evaluate(([keys,values])=>keys.forEach((k,i)=>localStorage.setItem(k,values[i])),[old,saved]);
   await open();await shot('lobby');await layout();
+  await viewport(320,720);await click('rGuide');
+  const problems=await p.evaluate(()=>{
+    const issues=[],node=document.querySelector('#rStory p'),end=document.querySelector('.rRuler i:last-child');
+    const rgb=e=>getComputedStyle(e).color.match(/\d+/g).map(Number);
+    const light=cs=>cs.reduce((n,c,i)=>n+[.2126,.7152,.0722][i]*(c<=10?c/3294.6:((c/255+.055)/1.055)**2.4),0);
+    const bg=getComputedStyle(node.parentNode).backgroundColor.match(/\d+/g).map(Number);
+    if((light(rgb(node))+.05)/(light(bg)+.05)<4.5)issues.push('해설 대비');
+    if(end.offsetHeight>end.parentElement.clientHeight)issues.push('60m 눈금 줄바꿈');
+    if(document.querySelector('[data-move=D]').getBoundingClientRect().bottom>innerHeight)issues.push('첫 선택 가림');
+    return issues;
+  });
+  assert.deepEqual(problems,[]);
+  await click('rLobby');await viewport(1366,768);
   await click('rGuide');await shot('start');
   const sample=watch('archon',0);
   for(const [i,id] of [...'PCPDCD'].entries()){

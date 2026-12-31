@@ -74,7 +74,8 @@ export function installSprint({getCat,live,stop}){
     title();
   }
   function interrupt(){
-    if(ongoing()&&anim)jump(game.record.steps.length);
+    // A direct final decision is already committed even before its animation finishes.
+    if(anim&&$('rControls').hidden)jump(game.record.steps.length);
     else halt(false);
   }
   function close(){dialog.close();dialog.replaceChildren()}
@@ -201,7 +202,7 @@ export function installSprint({getCat,live,stop}){
   still.onchange=()=>{if(still.checked&&anim)jump(anim.to)};
   document.addEventListener('visibilitychange',()=>{if(active()&&document.hidden&&game)interrupt()});
   document.addEventListener('keydown',e=>{
-    if(!active()||!game||dialog.open||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,summary,a'))return;
+    if(!active()||!game||anim&&$('rControls').hidden||dialog.open||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,summary,a'))return;
     if(e.repeat){if(['Enter',' '].includes(e.key))e.preventDefault();return}
     if(ongoing()){
       const k=e.key.toUpperCase(),id=/^[123]$/.test(k)?'CPD'[Number(k)-1]:k;
@@ -294,7 +295,7 @@ export function installSprint({getCat,live,stop}){
     const {frames}=game.race,rows=frames[pos],prev=frames[Math.max(0,pos-1)],me=rows[0];
     const name=i=>people[i].name;
     if(!pos){
-      story.replaceChildren(el('b','출발선 · 체력 5 / 6'),el('p','여섯 기수가 동시에 선택해요. 나란히 달리면 공동 순위예요.'));return;
+      story.replaceChildren(el('b','출발선 · 체력 5 / 6'),el('p','동시에 선택해요. 같은 거리는 공동 순위예요.'));return;
     }
     const leader=Math.max(...rows.map(r=>r.m));
     const road=game.record.course[pos-1],gap=leader-me.m;
