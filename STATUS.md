@@ -1,10 +1,22 @@
-# HackNyang Arena · 지금 할 수 있는 일
+# HackNyang Arena · G01 군도
 
-**2026-12-31 · 04 기술 승인 · G02 설계 검산 PASS · ARENA 05 기술 시험 PASS · 여기서 정지**
+**2026-12-31 · 공통 ARENA 05와 G01 군도 기술 시험 PASS**
+브랜치 `local/g01-archipelago`는 인계 커밋 `973e052c`에서 시작했어요. 원격에는 군도 기능이 없어요. G02는 설계만 완료했고 공통 06은 시작하지 않았어요.
 
-5명 관찰은 WAITING이며 다음 개발과 별도로 진행해요. [경마 설계](docs/G02-design.md)는 `node tools/verify-sprint.mjs`로 확인하세요. 실제 경마는 구현하지 않았어요.
+## 1분 안에 보기
 
-## 내 AI로 한 판
+1. `dist\Arena.html`을 Chrome으로 열고 19냥이 중 하나를 고른 뒤 **군도 탐험**을 누르세요.
+2. **미지의 군도 → 재생**으로 파도 너머 왕관굴을 보세요. 7시 정찰 때 파도 예보가 어떻게 바뀌는지 확인하세요. 1배속 시범은 약 20초예요.
+3. **시범 관전 → 다리 앞에서 짐 줄이기**에서 두 갈래의 결말을 보세요. 다시 보기에서 15시를 선택하고 **여기서 다른 선택**으로 같은 바다를 달려 보세요.
+4. **직접 플레이**는 새 바다에서 시작해요. 갈라진 물길 8시간, 미지의 군도 20시간, 폭풍의 군도 30시간이에요. 이동 비용은 출발할 때 정해지고 승선에 따로 1시간이 필요해요.
+5. **내 AI**는 군도용 [arena-turn/2](docs/arena-turn-2.md)예요. 관찰을 복사한 뒤 지금 가능한 ID 하나를 붙여넣고 답을 확인해 확정하세요. 파일 교환도 가능해요. 자동 연결은 없어요.
+6. **일지 · 복구**에서 이어 하거나 완료한 경기를 재생하세요. 군도는 별도 키에 미완료 우선 20판을 보관해요. 개인 복구 파일에는 비공개 세계와 결말이 있으니 참가 요청과 구분하세요. 파일을 옮겨도 기존 기록은 자동 이전되지 않아요.
+
+[새 규칙](docs/G01-archipelago.md) · [GI01~20과 사진](evidence/G01-archipelago/verification.md) · [비교 계획](docs/G01-evaluation.md) · [군도 익명 관찰지](docs/G01-class.html)
+
+원본과 군도 회귀시험을 통과했어요. 3,600판 중 미완료 0건이에요. 정찰로 얻은 정보의 영향과 날씨 자체의 영향을 분리해 봐야 해요. 25곳에서는 상황 반응의 평균 점수 우위가 불확실해요. 첫 5명 관찰은 **WAITING**, 실모델·실물 휴대폰·운영체제 클립보드는 **NOT RUN**이에요.
+
+## 막배섬에서 내 AI로 한 판
 
 1. `dist\Arena.html`을 두 번 클릭하고 냥이를 고르세요. **내 AI**에서 모델 이름과 추론 강도를 쓰세요. 강도를 모르면 ‘미확인’으로 두세요.
 2. **선택한 냥이로 시작 → 관찰 복사**를 누르세요. 평소 쓰는 채팅이나 로컬 모델에 붙여넣으세요. 첫 답은 `MOVE_A`예요.
@@ -18,7 +30,7 @@
 - 자동시험에서 수동 입력 화면은 12수 16,000점, 별도 프로그램은 7수 10,000점으로 승선했어요. 전체 회귀시험도 통과했어요.
 - 실제 GPT·Claude·Gemini·로컬 LLM 경기는 모두 **NOT RUN**이에요. 실물 휴대폰과 실제 채팅 간 복사 시험도 남았어요.
 
-## 직접 플레이와 관전
+## 막배섬 직접 플레이와 관전
 
 1. 이 PC에서는 `dist\Arena.html`을 두 번 클릭하세요. 다른 PC로 HTML 한 파일만 옮겨도 인터넷 없이 열려요.
 2. 냥이 얼굴을 눌러 선수를 고르고 **직접 플레이**를 누르세요. 이동, 줍기, 버리기는 각각 한 수예요. 12수 안에 막배에 타야 가방 속 보물이 점수가 돼요.
@@ -39,44 +51,24 @@
 
 ## 집에서 이어서 개발하기
 
-아레나 저장소는 [hacknyang-back/battle](https://github.com/hacknyang-back/battle)이고 브랜치는 `main`이에요. 마지막 기능 커밋은 `7b37f52`예요. 그 뒤의 마감 커밋은 인계 문서만 바꿔요.
-
-처음 받는다면 PowerShell에서 작업할 상위 폴더를 열고 실행하세요.
-
-```powershell
-git clone --branch main --single-branch https://github.com/hacknyang-back/battle.git HackNyang-Arena
-Set-Location .\HackNyang-Arena
-```
-
-이미 받았다면 기존 아레나 폴더에서 아래 명령으로 확인하세요. 변경 파일이 있거나 원격 주소가 다르면 먼저 따로 보존하고 확인하세요.
+Windows PowerShell 5.1, Node.js 26.15.1, npm 11.21.3, 기본 위치의 정식 Chrome 159에서 확인했어요. 같은 로컬 저장소와 브랜치인지 먼저 확인하세요. 군도 커밋을 다른 PC로 보내거나 원격과 합치지 않았어요.
 
 ```powershell
 git status --short --branch
-git remote get-url origin
-git switch main
-git pull --ff-only origin main
-```
-
-Node.js 26.15.1과 Chrome을 사용했어요. Git에 없는 빌드 파일은 저장소 루트에서 다시 만드세요. 처음 개발 도구를 받을 때만 네트워크가 필요해요.
-
-```powershell
-git status --short --branch
-git log -4 --oneline
-git rev-parse HEAD
+git log -8 --oneline
 npm.cmd ci --ignore-scripts --no-audit --no-fund
 npm.cmd run build
+node tools/verify-island.mjs
+node tools/verify-sprint.mjs
+node tools/verify-archipelago.mjs
 npm.cmd test
 Invoke-Item .\dist\Arena.html
 ```
 
-탭 시험에는 기본 위치의 Chrome과 별도 임시 프로필을 만들 권한이 필요해요. 04만 재시험하려면 `node tests/play.mjs`를 실행하세요. 사진과 질문지 갱신은 `node tests/play.mjs --capture`로 구분했어요.
-
-05에서는 `src/relay.mjs`, `src/ai-panel.mjs`, `src/ai.css`, `src/page.html`, `src/viewer.mjs`, `src/replay.mjs`, `tools/build.mjs`, `package.json`을 만들거나 고쳤어요. `examples/participant.mjs`와 `tests/relay*.mjs`로 입력과 재생을 시험해요. 경마는 `tools/verify-sprint.mjs`에서만 계산해요.
+`npm.cmd run test:sea`는 군도만 검사해요. 사진은 `node tests/sea-browser.mjs --capture`로 갱신해요. 기존 05 파일을 dist/baseline.html에 별도로 두면 같은 세션에서 이전 성능도 측정해요. [변경 파일과 작업 이력](DEV_LOG.md)을 확인하세요. 두 비공개 원문은 계속 Git 바깥에 보관하세요.
 
 ## 다음에 이어서 할 때
 
-개발 지시가 담긴 마스터 프롬프트 v2.0은 개인적으로 옮겨 프로젝트 맨 위에 두세요. Git에는 없어요. 실행과 시험에는 이 문서가 필요 없어요. 브라우저에 저장한 개인 경기 기록도 Git으로 옮겨지지 않아요. 오늘 마감 업로드 승인은 한 번만 유효해요.
+> G01 군도 결과와 저조한 경로 변화 빈도를 확인하고, 첫 5명 익명 관찰에서 경보와 실제 통행 변화를 구별했는지 기록해. 공통 06이나 다른 종목은 시작하지 마.
 
-현재 범위는 05까지예요. 06과 경마 제작은 시작하지 않았어요. 다음에 공통 개발을 계속할 때 쓸 문구예요.
-
-> 아레나 마스터 프롬프트 v2.0을 UTF-8로 끝까지 읽고 STATUS.md, ROADMAP.md, DEV_LOG.md와 05 증거를 확인해. 기존 시험을 먼저 재현한 뒤 ARENA 06만 진행해. 학생 관찰은 WAITING으로 유지하고 실제 모델을 시험하지 못하면 NOT RUN으로 적어. 경마 제작, 유료 호출, GitHub Push 없이 검증과 로컬 커밋 후 정지해.
+실제 참여자가 있을 때만 진행해요. 기술 시험과 별도로 관리하고, 공개와 배포는 승인되지 않았어요.

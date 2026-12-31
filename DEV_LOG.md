@@ -123,3 +123,26 @@ Windows와 Chrome 159에서 `npm.cmd test`를 다시 실행해 종료 코드 0�
 - 실제 모델은 NOT RUN, 학생 5명 관찰은 WAITING이에요. 실제 휴대폰과 운영체제 클립보드 실측도 남았어요.
 
 사용자가 이번에만 아레나 `battle`의 `main` 업로드를 승인했어요. [집에서 받는 방법](STATUS.md#집에서-이어서-개발하기)과 [다음 개발 순서](ROADMAP.md#집에서-시작할-순서)를 확인하세요. 마스터 원문은 별도 보관하고 빌드 파일과 설치 폴더는 새 PC에서 다시 만들어요.
+
+## 2026-12-31 · G01 군도 확장
+
+이번 작업은 사용자가 승인한 공통 05 이후 G01 로컬 확장이다. 973e052c에서 local/g01-archipelago를 만들고 Windows에서 원본을 다시 검증했다. 기존 막배섬 엔진, 저장 키, 전송 규약, 사진과 시험은 그대로 두고 새 메뉴로 들어가게 했다.
+
+|묶음|로컬 기록과 변경 파일|
+|---|---|
+|A · e7dece2|tools/verify-archipelago.mjs, docs/G01-archipelago.md. 두 세계의 공통 선택 검산|
+|B · b9aa69e|src/tide.mjs, archipelago.mjs, rescue.mjs, voyage.mjs, tests/archipelago.mjs, package.json과 잠금 파일. 지도, 심판, 저장과 재판정|
+|C · e838f58|src/page.html, viewer.mjs, tide.mjs, scenes.mjs, sea-chart.mjs, sea-ui.mjs, sea.css, tools/build.mjs, tests/sea-scenes.mjs. 시범과 플레이|
+|D · f02efe9|docs/arena-turn-2.md, examples/sea-participant.mjs, tests/sea-relay.mjs, 참가용 요청·응답 예시와 군도 화면|
+|E · 3dd82a7, 5abaafc|src/sea-bots.mjs, sea-analysis.mjs, tools/evaluate-archipelago.mjs, docs/G01-evaluation.md, G01-class.html, tests/sea-audit.mjs, sea-browser.mjs, sea-tab.mjs, evidence/G01-archipelago/. 비교 기준 동결, 검증, 회귀 통합|
+|F|STATUS.md, ROADMAP.md, DEV_LOG.md, 군도 규칙과 [검증 기록](evidence/G01-archipelago/verification.md). 깨끗한 로컬 복제본과 해시 대조|
+
+### 수정과 확인
+
+- 양방향 간선을 시작점이 왼쪽일 때만 찾던 시험을 고쳤다. 이동 중 폐쇄와 반대 방향 재개를 검사한다.
+- 첫 빌드에서 고지문을 완성 전 HTML 변수에 넣던 순서를 고쳤다. 기존 SVG 바다 배경과 군도 화면의 ID가 충돌해 빈 화면이 나와 진입 ID를 분리했다. Chrome에서 실제 진입과 지도 표시를 검사한다.
+- 확정된 경보를 지나간 예보에도 정찰 결과로 보이게 하던 문구를 고쳤다. 7시에 유효한 정찰 결과만 표시하는 시험을 추가했다.
+- 시야가 같은 두 경보의 접근성 트리, 수정 요청 횟수, 개인 파일 손상, 장기 중단 반복, 20개 미완료 저장 보호, 다른 창 변경 충돌, 저장 실패와 브라우저 복구를 확인했다.
+- 새 관찰지의 첫 인쇄가 두 장이어서 여백과 행 높이를 줄였다. 새 [A4 관찰지](docs/G01-class.html)의 PDF가 1쪽인지 Chrome 자동시험에서 확인한다.
+
+설계·검증 각 1,800판을 실행했다. 점수 차이와 반례, 관찰자가 실제로 이해했는지에 관한 한계는 검증 기록에 남겼다. 5명 관찰 WAITING. 실제 AI와 실물 휴대폰, 운영체제 클립보드는 NOT RUN. 공통 06, G02 제작, 유료 연결, 업로드, 병합, 배포는 진행하지 않았다.
