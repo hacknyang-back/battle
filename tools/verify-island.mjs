@@ -7,7 +7,8 @@ const island = read('pier-01');
 const golden = read('golden');
 const roster = read('roster');
 const { rules, edges, items } = island;
-const print = console.log;
+const graphOnly = process.argv.includes('--graph');
+const print = graphOnly ? () => {} : console.log;
 
 // 두 풀이의 비교용 표기만 공통이다. 집합은 정렬된 문자열로 표시한다.
 const key = (t, at, held, seen) => [t, at, [...held].sort().join(''), [...seen].sort().join('')].join('/');
@@ -417,3 +418,6 @@ crossCheck(recursive, forward);
 checkPublicState(forward);
 checkExamples(recursive);
 print('\nARENA 01 자동 검산 PASS | T01~T04, V01 및 경계 증인');
+if (graphOnly) {
+  console.log(JSON.stringify([...forward.byId.values()].map(n => [n.id,n.end,[...n.next]])));
+}

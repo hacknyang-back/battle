@@ -1,8 +1,8 @@
 # HackNyang Arena 인수인계
 
-**2026-12-31 KST · ARENA 01 PASS · 정지**
+**2026-12-31 KST · ARENA 02 PASS · 03 진행 승인**
 
-공통 설계와 G01 검산을 마쳤다. ARENA 02는 시작하지 않았다. 사용자 관찰 시험은 **WAITING**이다. 실제 관찰 자료가 없으며 04에서 별도 판정한다.
+[심판 검증](evidence/02/verification.md)은 `node tests/engine.mjs`로 재현한다. 사용자 관찰 시험은 **WAITING**이다.
 
 ## 다른 PC에서 재현
 
