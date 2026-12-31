@@ -37,16 +37,36 @@
 - 규칙은 G01 `last-boat/1`, 지도는 `pier-01`이에요. Windows Chrome에서 시험했어요. 실제 휴대폰과 사용자 관찰은 미실시예요.
 - G02 구현은 별도 지시가 필요해요. G03~G10도 시작하지 않았어요.
 
-## 다른 PC에서 개발하기
+## 집에서 이어서 개발하기
+
+아레나 저장소는 [hacknyang-back/battle](https://github.com/hacknyang-back/battle)이고 브랜치는 `main`이에요. 마지막 기능 커밋은 `7b37f52`예요. 그 뒤의 마감 커밋은 인계 문서만 바꿔요.
+
+처음 받는다면 PowerShell에서 작업할 상위 폴더를 열고 실행하세요.
+
+```powershell
+git clone --branch main --single-branch https://github.com/hacknyang-back/battle.git HackNyang-Arena
+Set-Location .\HackNyang-Arena
+```
+
+이미 받았다면 기존 아레나 폴더에서 아래 명령으로 확인하세요. 변경 파일이 있거나 원격 주소가 다르면 먼저 따로 보존하고 확인하세요.
+
+```powershell
+git status --short --branch
+git remote get-url origin
+git switch main
+git pull --ff-only origin main
+```
 
 Node.js 26.15.1과 Chrome을 사용했어요. Git에 없는 빌드 파일은 저장소 루트에서 다시 만드세요. 처음 개발 도구를 받을 때만 네트워크가 필요해요.
 
 ```powershell
 git status --short --branch
 git log -4 --oneline
+git rev-parse HEAD
 npm.cmd ci --ignore-scripts --no-audit --no-fund
 npm.cmd run build
 npm.cmd test
+Invoke-Item .\dist\Arena.html
 ```
 
 탭 시험에는 기본 위치의 Chrome과 별도 임시 프로필을 만들 권한이 필요해요. 04만 재시험하려면 `node tests/play.mjs`를 실행하세요. 사진과 질문지 갱신은 `node tests/play.mjs --capture`로 구분했어요.
@@ -55,8 +75,8 @@ npm.cmd test
 
 ## 다음에 이어서 할 때
 
-별도로 보관한 마스터 프롬프트 v2.0을 UTF-8로 끝까지 읽고 Git 상태와 증거를 확인하세요. 마스터 원문과 비밀정보는 커밋하지 마세요. Push는 사용자가 직접 해요.
+개발 지시가 담긴 마스터 프롬프트 v2.0은 개인적으로 옮겨 프로젝트 맨 위에 두세요. Git에는 없어요. 실행과 시험에는 이 문서가 필요 없어요. 브라우저에 저장한 개인 경기 기록도 Git으로 옮겨지지 않아요. 오늘 마감 업로드 승인은 한 번만 유효해요.
 
 현재 범위는 05까지예요. 06과 경마 제작은 시작하지 않았어요. 다음에 공통 개발을 계속할 때 쓸 문구예요.
 
-> 마스터 프롬프트와 STATUS.md, 05 증거를 확인하고 ARENA 06만 진행해. 학생 관찰은 WAITING을 유지해. 유료 호출과 GitHub Push 없이 검증한 뒤 정지해.
+> 아레나 마스터 프롬프트 v2.0을 UTF-8로 끝까지 읽고 STATUS.md, ROADMAP.md, DEV_LOG.md와 05 증거를 확인해. 기존 시험을 먼저 재현한 뒤 ARENA 06만 진행해. 학생 관찰은 WAITING으로 유지하고 실제 모델을 시험하지 못하면 NOT RUN으로 적어. 경마 제작, 유료 호출, GitHub Push 없이 검증과 로컬 커밋 후 정지해.
