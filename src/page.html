@@ -13,6 +13,10 @@
   <div class="tools"><label><input type="checkbox" id="motion"> 모션 줄이기</label><button id="help">경기 규칙</button></div>
 </div></header>
 <main class="wrap">
+  <nav class="modes" aria-label="경기 방식">
+    <button id="watch">관전</button><button id="human">직접 플레이</button>
+    <button id="mine">내 경기 다시 보기</button><span id="personal"></span>
+  </nav>
   <section class="heading">
     <div><h1>보물섬 대탈출 <span>하나만 더!</span></h1><p>12수 안에 막배에 타야 가방 속 보물이 점수가 돼요.</p></div>
     <label class="select"><select id="game" aria-label="관전할 경기">
@@ -24,6 +28,7 @@
       <option value="near/1">규칙 봇 · 가까운 보물 우선</option>
       <option value="return/1">규칙 봇 · 귀환 우선</option>
     </select></label>
+    <div id="modeName" hidden></div>
   </section>
   <div class="layout">
     <section class="stage card" aria-label="막배섬 지도">
@@ -41,16 +46,39 @@
     </section>
     <section class="story card" aria-live="polite" aria-atomic="true">
       <small id="where"></small><h2 id="headline"></h2><p id="detail"></p>
+      <div id="prediction">
+        <strong>막배에 탈 수 있을까요?</strong>
+        <button id="yes">돌아온다</button><button id="no">놓친다</button><button id="skip">건너뛰기</button>
+      </div>
+      <p id="verdict"></p>
+      <button id="inspect" hidden>승부가 갈린 수 보기 ↓</button>
     </section>
-    <section class="player card" aria-label="경기 재생">
+    <section class="player card" aria-label="경기 재생" id="player">
       <div class="timeline"><strong id="turn"></strong><input id="seek" type="range" min="0" max="12" step="1" aria-label="재생 위치"><span>끝</span></div>
       <div class="controls">
         <button id="reset" title="처음으로" aria-label="처음으로"></button>
         <div><button id="prev" title="한 수 전" aria-label="한 수 전"></button><button id="play"></button><button id="next" title="한 수 뒤" aria-label="한 수 뒤"></button></div>
         <select id="speed" aria-label="재생 속도"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
       </div>
+      <label class="pause"><input id="pauseOne" type="checkbox"> 한 수 뒤 멈춤</label>
+    </section>
+    <section class="player card" id="direct" hidden>
+      <div id="actionBar"><strong id="decision"></strong><button id="leave">그만하기</button></div>
+      <div id="choices"></div>
     </section>
   </div>
+  <div id="compare" class="card" hidden>
+    <div><strong id="original"></strong><p id="trial"></p></div><button id="back">원경기로 복귀</button>
+  </div>
+  <section class="card" id="analysis" hidden tabindex="-1">
+    <h2>어느 수에서 갈렸을까요?</h2>
+    <div id="finding"></div>
+    <div id="retry">
+      <button id="branch">다른 선택 해 보기</button><button id="rescue">F05 구조 경로 보기</button>
+    </div>
+    <p>칸을 누르면 그 수를 다시 봐요. 같은 눈금으로 두 금액을 비교하세요.</p>
+    <div id="chart"></div>
+  </section>
   <details id="log"><summary>지금까지의 경기 기록</summary><ol></ol></details>
 </main>
 <dialog id="chooser" aria-labelledby="chooseTitle">

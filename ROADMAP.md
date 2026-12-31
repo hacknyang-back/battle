@@ -1,13 +1,14 @@
 # HackNyang Arena 개발 순서
 
-**현재 03까지 완료했어요.** [여는 방법](STATUS.md)과 [개발 기록](DEV_LOG.md)을 먼저 읽으세요. ARENA는 개발 단계이고 G는 경기 번호예요. 이번에는 사용자가 02와 03을 이어서 지정했어요. 다음 단계는 아직 시작하지 않아요.
+**03까지 승인됐고 04는 관찰을 기다리고 있어요.** [실행 방법](STATUS.md)과 [개발 기록](DEV_LOG.md)을 먼저 읽으세요. ARENA는 개발 단계이고 G는 경기 번호예요.
 
 | 지금까지 | 확인할 곳 |
 |---|---|
 | 01 승인 | [규칙과 계산](evidence/01/verification.md) |
-| 02 PASS | [심판과 기록](evidence/02/verification.md) |
-| 03 PASS | [화면 사진과 시험](evidence/03/verification.md) |
-| 04 시작 전 | 관찰은 WAITING. 03의 F05는 미리 만든 가상 예시예요. 직접 선택하는 기능은 04에서 만들어요. |
+| 02 승인 | [심판과 기록](evidence/02/verification.md) |
+| 03 승인 | [화면 사진과 시험](evidence/03/verification.md) |
+| 04 WAITING | [직접 플레이와 분석 시험](evidence/04/verification.md)은 통과했어요. [질문지](docs/04-class.pdf)로 처음 보는 5명의 행동을 확인해야 해요. |
+| 다음 순서 | 04 통과 → G02 설계·독립 검산 → 검산 통과 후 05 → 정지. 이번 순서에 경마 제작은 없어요. |
 
 ## 공통 단계
 

@@ -17,7 +17,7 @@ const {outputFiles:[script]}=await build({
   entryPoints:['src/viewer.mjs'],bundle:true,write:false,minify:true,charset:'utf8',target:'es2022'
 });
 const read=f=>readFileSync('src/'+f,'utf8');
-const css=read('style.css');
+const css=read('style.css')+read('play.css');
 const page=read('page.html').replace('/*style*/',()=>css)
   .replace('/*pictures*/',()=>JSON.stringify(pictures)).replace('/*viewer*/',()=>script.text);
 mkdirSync('dist',{recursive:true});

@@ -19,7 +19,8 @@ ctx.on('request',request=>{
 });
 const p=await ctx.newPage();
 p.on('pageerror',e=>errors.push(e.message));
-const shot=name=>p.screenshot({path:'evidence/03/'+name+'.png',animations:'disabled'});
+// 03 승인 시점의 증거는 이후 회귀 시험에서 덮어쓰지 않는다.
+const shot=name=>p.screenshot({path:'dist/regression/'+name+'.png',animations:'disabled'});
 const resize=(width,height)=>p.setViewportSize({width,height});
 const select=id=>p.selectOption('#game',id);
 const seek=n=>p.fill('#seek',String(n));
@@ -67,7 +68,7 @@ async function layoutCheck() {
   assert.deepEqual(issues,[],JSON.stringify(p.viewportSize()));
 }
 try {
-  mkdirSync('evidence/03',{recursive:true});
+  mkdirSync('dist/regression',{recursive:true});
   await p.goto(url);
   await p.waitForSelector('#marker img');
   console.log('Chrome',browser.version(),'첫 조작 가능 시점(스크립트 완료) ms',await p.evaluate(()=>Math.round(window.readyAt)));

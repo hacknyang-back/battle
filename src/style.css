@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#17364b;background:#f7f6ee;--navy:#17364b;--teal:#007a70;--line:#d9e1da;--muted:#516977;--gold:#ffc64a}
 body,h1,h2,p{margin:0}
 body{min-height:100vh;word-break:keep-all;letter-spacing:-.035em}

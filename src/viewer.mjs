@@ -1,3 +1,5 @@
+import {begin,advance,choices,stats,saveStats} from './personal.mjs';
+import {review} from './analysis.mjs';
 import {island, result, bridgeBlocks} from './island.mjs';
 import {record,replay} from './replay.mjs';
 import {sites,drawMap,paintMap} from './map.mjs';
@@ -81,22 +83,201 @@ $('clear').onclick=()=>save(true);
 $('help').onclick=()=>{stop();$('rules').showModal()};
 for(const button of document.querySelectorAll('.close')) button.onclick=()=>button.closest('dialog').close();
 
+const personal=stats();
+let live=false, origin=null, forecast=null, report=null, persistent=true;
+function updateStats(write=false) {
+  if(write) persistent=saveStats(personal);
+  set('personal','내 최고 '+(personal.best===null?'—':money(personal.best)+'점')+' · '+personal.attempts+'회 도전'+(persistent?'':' · 저장 불가'));
+  $('mine').disabled=!personal.last||live;
+}
+function displayPlayer(c) {
+  $('portrait').replaceChildren(face(c));
+  $('marker').replaceChildren(face(c));
+  set('name',c.name);
+}
+function openMatch(game,position=0) {
+  stop();
+  match=game;
+  report=null;
+  forecast=null;
+  $('chart').replaceChildren();
+  set('finding','');
+  $('seek').max=match.actions.length;
+  displayPlayer(find(match.mascot_id));
+  show(position);
+}
+
+function actionName(action) {
+  const [kind,id]=action.split('_');
+  if(kind==='MOVE') return sites[id][2]+' 이동';
+  const item=island.items.find(x=>x.at===id);
+  return item.name+(kind==='DROP'?' 버리기':' 줍기');
+}
+function hint(i) {
+  const s=match.frames[i];
+  const site=sites[s.at][2];
+  const {status,unbanked,weight,score}=result(s);
+  if(status==='boarded') return ['승선 성공! '+money(score)+'점',score?'가방 속 보물이 모두 점수가 됐어요.':'빈손으로도 승선할 수 있어요. 이번 점수는 0점이에요.'];
+  if(status==='missed') return ['막배를 놓쳤어요!',site+'에서 12수가 끝났어요. 가방에 든 '+money(unbanked)+'점은 가져갈 수 없어요.'];
+  if(status==='flooded') return ['다리가 잠겼어요','10수째에도 다리에 남아서 0점이에요.'];
+  if(!i) return ['출발 준비!', '이동·줍기·버리기는 각각 1수예요. 원하는 행동을 누르세요.'];
+  const action=match.actions[i-1];
+  const title=actionName(action);
+  if(s.at==='B') return [title,'10수째에는 다리에서 나와야 해요. 여기서 버리면 한 수를 써요.'];
+  if(action.startsWith('DROP')) return [title,'버린 보물은 다시 주울 수 없어요. 남은 무게는 '+weight+'예요.'];
+  if(s.at==='J') {
+    const msg=bridgeBlocks(s).length?'다리로 들어갈 수 없어요. 해안길은 5수예요.':'다리로 2수, 해안길로 5수예요.';
+    const crownBit=1<<island.items.findIndex(x=>x.at==='R');
+    const remaining=12-i;
+    const extra=(s.bag|s.discarded)&crownBit
+      ? ' 남은 수는 '+remaining+'수예요.'
+      : ' 소문 · “'+island.scenery.text+'”';
+    return [title,msg+extra];
+  }
+  if(action.startsWith('TAKE')) return [title,weight>3?'무게가 3을 넘었어요. 다리를 건너려면 먼저 짐을 줄여야 해요.':'다리는 무게 3까지, 가방은 5까지 가능해요.'];
+  const item=island.items.find(x=>x.at===s.at);
+  if(item && !(s.bag & (1<<island.items.indexOf(item))) && !(s.discarded & (1<<island.items.indexOf(item)))) {
+    return [title,item.name+' '+money(item.value)+'점 · 무게 '+item.weight+'. '+(weight+item.weight>5?'가방 한도를 넘어서 주울 수 없어요.':'줍거나 지나칠 수 있어요.')];
+  }
+  return [title,'남은 수는 '+(12-i)+'수예요. 막배에 올라야 점수를 얻어요.'];
+}
+function playFrom(parent=null,after=0) {
+  origin=parent?{game:parent,forecast}:null;
+  live=true;
+  if(!origin) personal.attempts++;
+  openMatch(begin(parent?find(parent.mascot_id):cat,parent,after),after);
+  updateStats(!parent);
+  $('choices').firstChild.focus({preventScroll:true});
+  $('map').scrollIntoView({block:'nearest'});
+}
+function commitAction(action) {
+  match=advance(match,action);
+  live=!match.end;
+  if(!live && !origin) {
+    personal.last=match;
+    personal.best=Math.max(personal.best??0,match.end.score);
+    updateStats(true);
+  }
+  $('seek').max=match.actions.length;
+  show(match.actions.length);
+  if(live) $('choices').firstChild.focus({preventScroll:true});
+  else $('inspect').focus({preventScroll:true});
+}
+function renderChoices() {
+  const state=match.frames.at(-1);
+  const available=choices(match);
+  set('decision',(state.t+1)+'수째 · 무엇을 할까요?');
+  $('choices').replaceChildren(...available.map((action,i)=>{
+    const b=document.createElement('button');
+    b.dataset.action=action;
+    const [kind,id]=action.split('_');
+    const item=island.items.find(x=>x.at===id);
+    b.className=kind;
+    b.textContent=(i+1)+'  '+actionName(action);
+    if(item && kind!=='MOVE') b.textContent+=' ('+(kind==='DROP'?'−':'+')+item.weight+')';
+    b.onclick=()=>{if(live && match.frames.at(-1)===state) commitAction(action)};
+    return b;
+  }));
+}
+function showReport() {
+  report=review(match);
+  const {cutoff,peak,points}=report;
+  const loss=peak.loss?'가장 큰 기회 손실은 '+peak.t+'수째 '+money(peak.loss)+'점이에요.':'처음부터 최고점 기회를 지켰어요.';
+  const rescue=cutoff?cutoff+'수째 '+actionName(match.actions[cutoff-1])+' 직전까지는 배에 탈 수 있었어요.':'마지막까지 승선할 수 있었어요.';
+  set('finding',rescue+' '+loss);
+  $('branch').hidden=!!match.branch;
+  const before=(cutoff||peak.t||2)-1;
+  set('branch',(before+1)+'수째 다시 선택');
+  $('branch').onclick=()=>playFrom(match,before);
+  $('rescue').hidden=match.run_id!=='F01';
+  $('chart').replaceChildren(...points.map(point=>{
+    const cell=document.createElement('button');
+    cell.className=point.cutoff?'cutoff':'';
+    const label=point.t?point.t+'수 · '+actionName(match.actions[point.t-1]):'시작';
+    cell.textContent=label+(point.cutoff?' · 승선 불가':'');
+    for(const [key,name] of [['bag','가방'],['best','가능 최고']]){
+      const span=document.createElement('span');
+      span.className=key;
+      span.textContent=name+' '+money(point[key]);
+      span.style.setProperty('--amount',point[key]/225+'%');
+      cell.append(span);
+    }
+    cell.onclick=()=>{
+      jump(point.t);
+      $('map').scrollIntoView({block:'center'});
+    };
+    return cell;
+  }));
+}
+
+function renderMode() {
+  document.body.classList.toggle('live',live);
+  const human=match.controller==='human';
+  const ended=!!match.end && turn===match.actions.length;
+  if(ended && !report) showReport();
+  const manual=human||!!origin;
+  $('game').parentElement.hidden=manual;
+  $('modeName').hidden=!manual;
+  set('modeName',origin?'가상 분기 · 연습':live?'직접 플레이':'내 경기 다시 보기');
+  $('pick').disabled=live;
+  $('human').disabled=live;
+  $('watch').disabled=live;
+  $('human').setAttribute('aria-pressed',String(human));
+  $('watch').setAttribute('aria-pressed',String(!human));
+  $('player').hidden=live;
+  $('direct').hidden=!live;
+  if(live) renderChoices();
+  $('prediction').hidden=manual || !!match.branch || forecast!==null || turn>0;
+  const guess=forecast==='yes'?'돌아온다':'놓친다';
+  set('verdict',!forecast||forecast==='skip'?'':'내 예측 · '+guess+(ended?((forecast==='yes')===(match.end.status==='boarded')?' ✓ 적중':' · 빗나감'):''));
+  $('inspect').hidden=!ended;
+  $('analysis').hidden=!report;
+  $('compare').hidden=!origin;
+  if(origin){
+    const source=origin.game;
+    const at=match.branch?.after??match.after;
+    set('original','원경기 · '+(at+1)+'수 '+actionName(source.actions[at])+' → '+money(source.end.score)+'점');
+    set('trial','가상 분기 · '+(match.actions[at]?actionName(match.actions[at]):'다른 길을 골라 보세요')+(ended?' → '+money(match.end.score)+'점':'')+' · 내 기록에 미포함');
+    set('leave','원경기 복귀');
+  } else set('leave','그만하기');
+  updateStats();
+}
+
+function restore() {
+  const saved=origin;
+  origin=null;
+  live=false;
+  if(!saved) return loadGame();
+  openMatch(saved.game,saved.game.actions.length);
+  forecast=saved.forecast;
+  renderMode();
+}
+$('human').onclick=()=>playFrom();
+$('watch').onclick=loadGame;
+$('mine').onclick=()=>{origin=null;openMatch(personal.last)};
+$('leave').onclick=restore;
+$('back').onclick=restore;
+$('inspect').onclick=()=>{$('analysis').focus();$('analysis').scrollIntoView({block:'start'})};
+$('rescue').onclick=()=>{
+  origin={game:match,forecast};
+  const f=golden.cases.find(x=>x.id==='F05');
+  openMatch(record({run_id:f.id,controller:'design',branch:f.branch,nickname:match.nickname,mascot_id:match.mascot_id},f.actions),f.branch.after);
+};
+for(const choice of ['yes','no','skip']) $(choice).onclick=()=>{forecast=choice;renderMode();$('play').focus({preventScroll:true})};
+
 function loadGame() {
+  origin=null;live=false;
   stop();
   const id=$('game').value;
   const sample=golden.cases.find(c=>c.id===id);
   const actions=sample?.actions??botActions(id);
   const raw=record({run_id:sample?.id??'bot',mascot_id:cat.id,nickname:cat.name,
     controller:sample?'design':id,branch:sample?.branch},actions);
-  match=replay(JSON.stringify(raw));
-  $('seek').max=match.actions.length;
-  $('portrait').replaceChildren(face(cat));
-  $('marker').replaceChildren(face(cat));
-  set('name',cat.name);
-  show(0);
+  openMatch(replay(JSON.stringify(raw)));
 }
 
 function describe(i) {
+  if(match.controller==='human') return hint(i);
   const s=match.frames[i];
   const {status,score,unbanked,weight}=result(s);
   const place=sites[s.at][2];
@@ -131,7 +312,7 @@ function show(i) {
   const left=12-turn;
   document.body.dataset.status=status;
   $('seek').value=turn;
-  $('seek').style.setProperty('--progress',turn/match.actions.length*100+'%');
+  $('seek').style.setProperty('--progress',turn/(match.actions.length||1)*100+'%');
   set('turn',turn+'수');
   set('left',left+'수');
   set('value',money(unbanked)+'점');
@@ -150,7 +331,7 @@ function show(i) {
   $('prev').disabled=!turn;
   $('next').disabled=turn===match.actions.length;
   const [title,detail]=describe(turn);
-  set('where',(match.branch?'가상 분기 · ':'')+turn+'수  ·  '+sites[s.at][2]);
+  set('where',((match.branch||origin)?'가상 분기 · ':'')+turn+'수  ·  '+sites[s.at][2]);
   set('headline',title); set('detail',detail);
   document.querySelector('#log ol').replaceChildren(...match.frames.slice(0,turn+1).map((f,n)=>{
     const li=document.createElement('li');
@@ -159,6 +340,8 @@ function show(i) {
   }));
   paintMap(match.frames,turn);
   if(turn===match.actions.length) stop();
+  if(turn>0 && forecast===null) forecast='skip';
+  renderMode();
   playLabel();
 }
 
@@ -170,7 +353,7 @@ function playLabel() {
 function stop() { clearInterval(timer);timer=null;playLabel(); }
 function start() {
   if(turn===match.actions.length) show(0);
-  timer=setInterval(()=>show(turn+1),1600/Number($('speed').value));
+  timer=setInterval(()=>{show(turn+1);if($("pauseOne").checked) stop()},1600/Number($('speed').value));
   playLabel();
 }
 function jump(n) { stop(); show(n); }
@@ -188,6 +371,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()});
 document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||
      e.target.closest('input,select,summary,a')) return;
+  if(live){
+    if(!e.repeat && /^[1-6]$/.test(e.key)) $('choices').children[Number(e.key)-1]?.click();
+    if(e.repeat && ['Enter',' '].includes(e.key)) e.preventDefault();
+    return;
+  }
   if(e.key==='ArrowLeft') jump(turn-1);
   else if(e.key==='ArrowRight') jump(turn+1);
   else if(e.key===' '&&!e.target.closest('button')) $('play').click();

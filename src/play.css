@@ -1,0 +1,62 @@
+/* 관전과 직접 플레이 */
+.modes,#actionBar,#choices,#compare,#retry{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.modes{margin-top:15px}
+.modes button,#back,#retry button,#choices button{padding:0 14px;background:white;border:1px solid #c9d8d5;font-size:15px}
+.modes [aria-pressed=true],#retry #branch,#choices .MOVE{background:var(--teal);color:white;border-color:transparent}
+#personal{margin-left:auto;font-size:14px;color:var(--muted);font-weight:bold}
+#human:not([aria-pressed=true]),#choices .TAKE,#inspect{background:#ffcf62;color:#3a321d;border-color:transparent}
+#human:disabled,#watch:disabled,#pick:disabled{opacity:1}
+#pick:disabled .change{display:none}
+#modeName{background:var(--navy);color:white;padding:9px 16px;font-size:15px;font-weight:bold;border-radius:12px}
+#prediction{font-size:14px;margin-top:14px}
+#prediction strong{display:block;margin-bottom:6px}
+#prediction button,#inspect{min-height:35px;padding:0 9px;font-size:14px}
+#prediction button{background:#ffffff20;color:white}
+#prediction button:hover{background:#ffffff44}
+#verdict:not(:empty),#inspect{margin-top:10px}
+.pause{display:block;width:fit-content;color:var(--muted);font-size:13px;margin-top:-8px}
+.pause input{vertical-align:middle}
+#actionBar,#compare{justify-content:space-between}
+#leave{font-size:14px;text-decoration:underline;min-height:32px;color:var(--muted)}
+#choices button{font-size:14px;flex:1 0 auto;white-space:pre}
+#choices button:hover,.modes button:hover,#retry button:hover{filter:brightness(.93)}
+#choices .DROP{color:#9b4021;background:#fff3e9;border-color:#f6dbc6}
+#compare,#analysis{margin-top:14px;padding:20px}
+#analysis h2{font-size:22px}
+#finding{margin:10px 0;font-weight:bold;line-height:1.6}
+#analysis p{margin:14px 0;font-size:14px}
+#chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:6px}
+#chart button{display:grid;gap:4px;font-size:13px;text-align:left;justify-content:stretch;padding:10px;border:1px solid var(--line)}
+#chart .cutoff{border:2px solid #bd4628;color:#9a2408}
+#chart span{display:block;font-size:12px;padding:5px;border-radius:4px;color:#16354c}
+.bag{background:linear-gradient(to right,#ffde89 var(--amount),#fff7e0 var(--amount))}
+.best{background:linear-gradient(to right,#8bdfcd var(--amount),#e6f7f3 var(--amount))}
+@media(min-width:901px) and (max-height:820px){
+  .heading{margin:10px 0}.modes{margin-top:8px}.modes button{min-height:36px}
+  .story{padding:14px}.story h2{margin:7px 0}.story p{font-size:15px}
+  .wrap{width:min(1020px,94%)}.layout{gap:9px 16px}
+}
+@media(max-width:900px){
+  .modes{margin-top:7px;gap:4px}
+  .modes button{flex:auto;min-height:36px;padding:0 7px;font-size:13px}
+  #personal{font-size:12px;width:100%;text-align:right}
+  .heading{margin:6px 0 10px}
+  #prediction{margin-top:4px}#prediction strong{display:inline;font-size:12px}
+  #prediction button{font-size:12px;min-height:33px;padding:0 5px}
+  .story #verdict{min-height:0}.story p{min-height:0}
+  #actionBar strong{font-size:14px}
+  #choices{gap:5px}#choices button{padding:0 7px;font-size:13px}
+  #direct{padding-bottom:10px}
+  #compare,#analysis{padding:12px}
+  #chart{grid-template-columns:repeat(2,1fr)}
+  #chart button{font-size:12px;padding:7px}
+  .pause{margin:3px auto 0}
+}
+@media(max-width:620px){
+  .live .modes{display:none}
+  .live .heading{margin-top:10px}
+  #modeName{position:absolute;right:3%;margin-top:15px;width:45%;text-align:center;font-size:13px}
+}
+@media(max-width:380px){
+  #prediction strong{display:block;margin:4px 0}
+}

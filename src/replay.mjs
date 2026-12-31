@@ -13,7 +13,7 @@ export function record(meta,actions,interruption=null) {
   const {run_id,mascot_id,nickname,controller,branch=null} = meta;
   check(id(run_id) && ids.has(mascot_id), '경기 또는 캐릭터 ID 오류');
   check(typeof nickname === 'string' && nickname.length <= 48, '별명 오류');
-  check(['design','near/1','return/1'].includes(controller), '조종자 오류');
+  check(['design','near/1','return/1','human'].includes(controller), '조종자 오류');
   check(Array.isArray(actions) && actions.length <= island.rules.limit, '행동 수 오류');
   let state = init();
   const frames = [state];
@@ -22,7 +22,9 @@ export function record(meta,actions,interruption=null) {
     frames.push(state);
   }
   if (branch !== null) {
-    check(id(branch?.parent) && branch.parent !== run_id && branch.source === 'rule_search' &&
+    check(id(branch?.parent) && branch.parent !== run_id &&
+      ((controller==='design' && branch.source==='rule_search') ||
+       (controller==='human' && branch.source==='human_retry')) &&
       Number.isInteger(branch.after) && branch.after >= 0 && branch.after < actions.length &&
       actions[branch.after] === branch.alternative && Object.keys(branch).length === 4, '분기 오류');
   }
