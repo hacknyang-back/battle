@@ -1,0 +1,31 @@
+{
+  "chrome": "159.0.8154.113",
+  "node": "v26.15.1",
+  "system": [
+    "win32",
+    "10.0.26300",
+    "AMD Ryzen 7 5800H with Radeon Graphics         ",
+    "31 GiB"
+  ],
+  "oldReady": 60.799999952316284,
+  "oldUpdate": 1.6999998092651367,
+  "ready": 62.59999990463257,
+  "analysisMs": 112,
+  "before": {
+    "nodes": 1556,
+    "jsEventListeners": 129,
+    "usedSize": 4373300,
+    "dom": 743,
+    "records": 9
+  },
+  "p95": 5.900000095367432,
+  "after": {
+    "nodes": 1556,
+    "jsEventListeners": 129,
+    "usedSize": 4675204,
+    "dom": 743,
+    "records": 9
+  },
+  "external": 0,
+  "errors": 0
+}

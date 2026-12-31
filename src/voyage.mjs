@@ -13,7 +13,7 @@ export function start({profile,seed=freshSeed(),id=crypto.randomUUID(),cat,mode=
   attempt='first',parent=null,after=0}) {
   check(typeof id==='string'&&uuid.test(id)&&roster.cats.some(c=>c.id===cat),'경기 또는 냥이 오류');
   check(['demo','direct','ai','bot'].includes(mode)&&['first','retry','branch','sample'].includes(attempt),'참가 부문 오류');
-  check(text(model)&&text(effort)&&!/^(sk-|api[_-]?key)/i.test(model+effort),'모델과 강도는 개인 정보 없이 1~48자로 적어 주세요.');
+  check(text(model)&&text(effort)&&!/(sk-|ghp_|github_pat_|AKIA|api[_-]?key)/i.test(model+' '+effort),'모델과 강도는 개인 정보 없이 1~48자로 적어 주세요.');
   check((mode==='demo')===(attempt==='sample')&&Number.isSafeInteger(after)&&after>=0&&after<profile&&
     (attempt==='branch'?typeof parent==='string'&&uuid.test(parent)&&id!==parent:parent===null&&after===0),'분기 정보 오류');
   const w=createWorld(profile,seed),s=init(w);
@@ -24,7 +24,7 @@ export function start({profile,seed=freshSeed(),id=crypto.randomUUID(),cat,mode=
 export function apply(run,action,source=run.record.mode) {
   const {w,s,record:r,frames}=run;
   check(!r.paused,'중단된 경기');
-  check(source===r.mode||r.mode==='ai'&&source==='human'||r.attempt==='branch'&&s.d<r.after&&source==='prefix','입력 출처 오류');
+  check(source===r.mode||r.mode==='ai'&&source==='human'||r.attempt==='branch'&&(s.d<r.after&&source==='prefix'||s.d>=r.after&&source==='direct'),'입력 출처 오류');
   const next=step(w,s,action);
   const receipt={decision:decision(s.d),action,source,t:next.t,at:next.at,bag:next.bag,lost:next.lost,
     events:next.log.slice(s.log.length),intel:next.intel};
@@ -39,7 +39,11 @@ export function note(run,code) {
   if(code==='retry')check(!list.includes('retry')&&list.filter(c=>c.startsWith('bad')).length===1,'수정은 첫 거절 뒤 한 번만 가능해요.');
   if(code==='pause'||code==='resume')check((code==='resume')===r.paused,'중단 상태 오류');
   else check(!r.paused&&r.mode==='ai'&&['bad-format','bad-action','bad-id','retry'].includes(code),'거절 이력 오류');
-  const notes=list.filter(c=>c===code).length>=2?r.notes:[...r.notes,{d:s.d,code}];
+  let notes=[...r.notes,{d:s.d,code}];
+  if(list.filter(c=>c===code).length>=2) {
+    if(code==='pause')notes=notes.filter((v,i)=>v.d!==s.d||i===notes.length-1||!['pause','resume'].includes(v.code));
+    else notes=r.notes;
+  }
   return {...run,record:{...r,paused:code==='pause',notes}};
 }
 export function restore(raw) {
@@ -47,6 +51,7 @@ export function restore(raw) {
   let r;
   try{r=JSON.parse(raw)}catch{throw Error('파일이 끊겼거나 JSON이 아니에요.')}
   check(r?.format==='voyage/1'&&r.observation===fog&&r.generator===generator&&r.game===(r.profile===8?fork:game),'알 수 없는 기록 버전입니다. 원본을 보관하세요.');
+  check(typeof r.seed==='string'&&typeof r.id==='string'&&typeof r.cat==='string','경기 식별 필드 오류');
   check(Array.isArray(r.turns)&&r.turns.length<=30&&Array.isArray(r.notes)&&r.notes.length<=270,'기록 길이 오류');
   let run=start(r),i=0;
   for(let d=0;d<=r.turns.length;d++) {
@@ -133,6 +138,7 @@ export function authorize(run,token) {
   const id=run.record.id;
   return (current,credential,packet)=>{
     check(credential===token&&current.record.id===id&&packet.run_id===id&&packet.protocol===protocol,'권한 없음');
+    check(Object.keys(packet).sort().join()==='action,decision_id,protocol,run_id','응답 필드 오류');
     const old=current.record.turns.find(a=>a.decision===packet.decision_id);
     if(old) {
       check(old.action===packet.action,'이미 승인된 결정과 충돌');

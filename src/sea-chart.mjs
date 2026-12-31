@@ -3,9 +3,9 @@ import {edgeKey,other,sequence} from './tide.mjs';
 export const zone=i=>['산호','등대','달빛','노을','비취','소라','너울','별빛','유리','바람'][i];
 export const eventName={close:'폐쇄',wave:'파도 · 2시간',wind:'순풍 · 1시간'};
 export function bulletin(v,e) {
-  if(v.profile===8)return e.type==='alert'?'다음 행동 뒤 J–B 또는 J–C가 영구 폐쇄됩니다.':e.road+' 영구 폐쇄';
+  if(v.profile===8)return e.type==='alert'?'2시 예보 · 3시 행동 뒤 J–B 또는 J–C 영구 폐쇄':'3시 · '+e.road+' 영구 폐쇄';
   return (e.mid?'이동 중 ':'')+e.time+'시 '+zone(e.zone)+' '+(e.road??'구역')+' · '+
-    (e.type==='alert'?'◷ 예보 '+e.prob+'% '+(e.outcome===null?'':e.outcome?'정찰 확인 · 발생 ':'정찰 확인 · 해제 '):
+    (e.type==='alert'?'◷ 예보 '+e.prob+'% '+(e.start<=v.t||e.outcome===null?'':e.outcome?'정찰 확인 · 발생 ':'정찰 확인 · 해제 '):
       e.type==='expire'?'✓ 복구 ':e.type==='clear'?'✓ 경보 해제 ':'◆ 발생 ')+eventName[e.kind]+' ('+e.start+'~'+e.end+'시)';
 }
 export function label(v,id) {
