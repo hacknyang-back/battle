@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>보물섬 대탈출 · HackNyang Arena</title>
+<style>/*style*/</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg viewBox="0 0 46 44" aria-hidden="true"><path fill="#16354c" d="M4 21 5 4 Q6 1 10 4L19 10Q24 9 28 10L37 4Q41 2 41 7L42 21Q47 41 23 41Q0 41 4 21"/><path d="M14 21v4m18-4v4m-13 4q4 5 8 0" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><path fill="#ffb931" d="m23 0 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>HackNyang <span>Arena</span></div>
+  <div class="tools"><label><input type="checkbox" id="motion"> 모션 줄이기</label><button id="help">경기 규칙</button></div>
+</div></header>
+<main class="wrap">
+  <section class="heading">
+    <div><h1>보물섬 대탈출 <span>하나만 더!</span></h1><p>12수 안에 막배에 타야 가방 속 보물이 점수가 돼요.</p></div>
+    <label class="select"><select id="game" aria-label="관전할 경기">
+      <option value="F01">설계 예시 F01 · 하나만 더!</option>
+      <option value="F02">설계 예시 F02 · 다리로</option>
+      <option value="F03">설계 예시 F03 · 산호초</option>
+      <option value="F04">설계 예시 F04 · 첫 진주</option>
+      <option value="F05">가상 분기 F05 · 왕관 앞</option>
+      <option value="near/1">규칙 봇 · 가까운 보물 우선</option>
+      <option value="return/1">규칙 봇 · 귀환 우선</option>
+    </select></label>
+  </section>
+  <div class="layout">
+    <section class="stage card" aria-label="막배섬 지도">
+      <div id="map"></div>
+      <div class="legend"><span><b></b> 이동한 길</span><span><b></b> 남은 길</span><strong id="bridge"></strong></div>
+    </section>
+    <section class="profile card">
+      <button id="pick" aria-haspopup="dialog"><span id="portrait"></span><span><small>출전 냥이</small><strong id="name"></strong></span><span class="change">냥이 변경</span></button>
+    </section>
+    <section class="stats card" aria-label="경기 현황">
+      <div class="row"><span id="clockIcon"></span>남은 수<strong id="left"></strong></div>
+      <div class="row"><span id="bagIcon"></span>가방 가치<strong id="value"></strong></div>
+      <div class="row"><span id="scaleIcon"></span>무게<div id="meter"></div><strong id="weight"></strong></div>
+      <div class="row bank">확정 점수<strong id="score"></strong></div>
+    </section>
+    <section class="story card" aria-live="polite" aria-atomic="true">
+      <small id="where"></small><h2 id="headline"></h2><p id="detail"></p>
+    </section>
+    <section class="player card" aria-label="경기 재생">
+      <div class="timeline"><strong id="turn"></strong><input id="seek" type="range" min="0" max="12" step="1" aria-label="재생 위치"><span>끝</span></div>
+      <div class="controls">
+        <button id="reset" title="처음으로" aria-label="처음으로"></button>
+        <div><button id="prev" title="한 수 전" aria-label="한 수 전"></button><button id="play"></button><button id="next" title="한 수 뒤" aria-label="한 수 뒤"></button></div>
+        <select id="speed" aria-label="재생 속도"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+      </div>
+    </section>
+  </div>
+  <details id="log"><summary>지금까지의 경기 기록</summary><ol></ol></details>
+</main>
+<dialog id="chooser" aria-labelledby="chooseTitle">
+  <div class="dialogtop"><h2 id="chooseTitle">출전 냥이 선택</h2><button class="close" aria-label="닫기">✕</button></div>
+  <p>모든 냥이의 능력은 같아요.</p>
+  <input id="search" type="search" placeholder="이름 또는 제품 코드 검색" aria-label="이름 또는 제품 코드 검색">
+  <div id="grid"></div>
+  <div id="product"><strong></strong><p></p><a target="_blank" rel="noopener noreferrer">제품 소개 ↗</a><a target="_blank" rel="noopener noreferrer"></a></div>
+  <div class="dialogbottom"><button id="clear">선택 초기화</button><button id="save">이 냥이로 관전</button></div>
+</dialog>
+<dialog id="rules" aria-labelledby="rulesTitle">
+  <div class="dialogtop"><h2 id="rulesTitle">막배섬 경기 규칙</h2><button class="close" aria-label="닫기">✕</button></div>
+  <p>한 칸 이동, 보물 줍기, 버리기마다 1수를 써요. 버린 보물은 다시 주울 수 없어요.</p>
+  <p>가방 한도는 5예요. 나무다리에는 무게 3 이하로 9수까지 들어가고 10수째에는 나와야 해요.</p>
+  <p>12수째에 배에 타도 성공! 빈손으로 타면 승선은 성공하고 점수는 0점이에요. 침수되거나 배를 놓치면 가방과 상관없이 0점이에요.</p>
+  <p>설계 예시는 미리 정한 경기예요. F05는 F01의 6수까지 같은 가상 분기예요. 규칙 봇은 공개된 지도와 가방을 보고 매번 행동을 골라요.</p>
+  <p>스페이스로 재생·정지, 방향키로 한 수씩 이동할 수 있어요.</p>
+</dialog>
+<script>const pictures=/*pictures*/;</script><script>/*viewer*/</script>
+</body></html>
