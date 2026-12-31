@@ -24,7 +24,9 @@ export function start({profile,seed=freshSeed(),generator:version=versionFor(pro
 export function apply(run,action,source=run.record.mode) {
   const {w,s,record:r,frames}=run;
   check(!r.paused,'중단된 경기');
-  check(source===r.mode||r.mode==='ai'&&source==='human'||r.attempt==='branch'&&(s.d<r.after&&source==='prefix'||s.d>=r.after&&source==='direct'),'입력 출처 오류');
+  const prefix=s.d<r.after;
+  check(prefix?source==='prefix':source===r.mode||r.mode==='ai'&&source==='human'||r.attempt==='branch'&&source==='direct','입력 출처 오류');
+  if(source==='ai')check(notesAt(run).filter(c=>c.startsWith('bad')).length<2,'사람 선택 또는 중단 필요');
   const next=step(w,s,action);
   const receipt={decision:decision(s.d),action,source,t:next.t,at:next.at,bag:next.bag,lost:next.lost,
     events:next.log.slice(s.log.length),intel:next.intel};
@@ -36,6 +38,8 @@ export function note(run,code) {
   const {s,record:r}=run;
   check(r.end.score===null,'종료된 경기');
   const list=notesAt(run);
+  if(code!=='resume')check(!r.paused,'중단된 경기');
+  if(code.startsWith('bad'))check(list.filter(c=>c.startsWith('bad')).length<2,'거절 횟수 초과');
   if(code==='retry')check(!list.includes('retry')&&list.filter(c=>c.startsWith('bad')).length===1,'수정은 첫 거절 뒤 한 번만 가능해요.');
   if(code==='pause'||code==='resume')check((code==='resume')===r.paused,'중단 상태 오류');
   else check(!r.paused&&r.mode==='ai'&&['bad-format','bad-action','bad-id','retry'].includes(code),'거절 이력 오류');
@@ -63,6 +67,7 @@ export function restore(raw) {
       check(JSON.stringify(a)===JSON.stringify(run.record.turns[d]),'행동·시각·가방·사건 불일치');
     }catch(e){throw Error((d+1)+'번째 결정 오류 · '+e.message)}
   }
+  check(run.record.end.score!==null||!['bot','demo'].includes(r.mode),'시범·봇 항해가 끝나지 않았어요.');
   check(run.s.d>=r.after&&JSON.stringify(run.record)===raw,'최종 결과·필드·기록 형식 불일치');
   return run;
 }
@@ -81,8 +86,18 @@ export function archive(storage) {
     if(snapshot!==null) {
       check(size(snapshot)<=1500000,'기록 용량 초과');
       const a=JSON.parse(snapshot);
-      check(Array.isArray(a)&&a.length<=20&&new Set(a.map(v=>v.id)).size===a.length&&JSON.stringify(a)===snapshot,'기록 형식 오류');
-      rows=a.map(r=>restore(JSON.stringify(r)).record);
+      check(Array.isArray(a)&&a.length<=20&&JSON.stringify(a)===snapshot,'기록 형식 오류');
+      const rejected=[];
+      for(const r of a) {
+        try{
+          check(!rows.some(saved=>saved.id===r?.id),'경기 식별자 중복');
+          rows.push(restore(JSON.stringify(r)).record);
+        }catch(e){rejected.push(e.message)}
+      }
+      if(rejected.length) {
+        memory=true;
+        warning='복구 불일치 '+rejected.length+'건 · '+rejected[0]+' 원본을 유지하고 이 창에서만 진행해요. 개인 복구 파일을 저장하세요.';
+      }
     }
   }catch{memory=true;warning='저장소 차단 또는 지원하지 않는 기록입니다. 원본은 유지하고 이 창에서만 진행해요.'}
   return {

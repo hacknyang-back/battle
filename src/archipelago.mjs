@@ -81,12 +81,14 @@ export function step(w,s,id) {
 }
 const byId=(a,b)=>a.id<b.id?-1:1;
 export function observe(w,s,panorama=false) {
+  // Boarding ends before this hour's scheduled events, including expirations.
+  const weatherTime=s.t-Number(s.boarded);
   const nodes=new Set([s.at,...w.ports.map(p=>p.at),...s.seen]);
   const known_edges=[];
   for(const e of w.edges)if(panorama||s.known.includes(e.key)) {
     nodes.add(e.a);nodes.add(e.b);
     const [a,b]=e.key.split('-');
-    known_edges.push({a,b,base:e.cost,cap:e.cap,safe:e.safe,...lane(w,e,s.t)});
+    known_edges.push({a,b,base:e.cost,cap:e.cap,safe:e.safe,...lane(w,e,weatherTime)});
   }
   known_edges.sort((a,b)=>a.a+a.b<b.a+b.b?-1:1);
   const known_nodes=[...nodes].sort().map(id=>({id,zone:w.nodes[id],checked:panorama||s.seen.includes(id),scouted:s.scanned.includes(id)}));
