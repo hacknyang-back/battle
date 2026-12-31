@@ -1,0 +1,38 @@
+{
+  "game": "last-boat/1",
+  "map": "pier-01",
+  "source": "design",
+  "expected": {
+    "states": 1193, "paths": 110060, "boarded": 1041, "failed": 109019,
+    "scores": [0, 3000, 3500, 6500, 7000, 9000, 10000, 10500, 12000, 12500, 13500, 16000],
+    "maxPaths": 1, "best": "F04"
+  },
+  "cases": [
+    {
+      "id": "F01",
+      "actions": ["MOVE_A","TAKE_A","MOVE_L","TAKE_L","MOVE_J","MOVE_R","TAKE_R","MOVE_J","MOVE_C","MOVE_D","MOVE_E","MOVE_F"],
+      "end": {"status":"missed","t":12,"at":"F","weight":5,"unbanked":19000,"score":0}
+    },
+    {
+      "id": "F02",
+      "actions": ["MOVE_A","TAKE_A","MOVE_L","TAKE_L","MOVE_J","MOVE_B","MOVE_P"],
+      "end": {"status":"boarded","t":7,"at":"P","weight":3,"unbanked":10000,"score":10000}
+    },
+    {
+      "id": "F03",
+      "actions": ["MOVE_A","TAKE_A","MOVE_L","TAKE_L","MOVE_J","MOVE_C","TAKE_C","MOVE_D","MOVE_E","MOVE_F","MOVE_P"],
+      "end": {"status":"boarded","t":11,"at":"P","weight":4,"unbanked":13500,"score":13500}
+    },
+    {
+      "id": "F04",
+      "actions": ["MOVE_A","MOVE_L","TAKE_L","MOVE_J","MOVE_R","TAKE_R","MOVE_J","MOVE_C","MOVE_D","MOVE_E","MOVE_F","MOVE_P"],
+      "end": {"status":"boarded","t":12,"at":"P","weight":4,"unbanked":16000,"score":16000}
+    },
+    {
+      "id": "F05",
+      "branch": {"parent":"F01","after":6,"alternative":"MOVE_J","source":"rule_search"},
+      "actions": ["MOVE_A","TAKE_A","MOVE_L","TAKE_L","MOVE_J","MOVE_R","MOVE_J","MOVE_B","MOVE_P"],
+      "end": {"status":"boarded","t":9,"at":"P","weight":3,"unbanked":10000,"score":10000}
+    }
+  ]
+}

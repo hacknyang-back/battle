@@ -1,0 +1,18 @@
+{
+  "game": "last-boat/1",
+  "map": "pier-01",
+  "randomness": "none",
+  "rules": {
+    "start": "S", "port": "P", "limit": 12, "cost_each": 1,
+    "capacity": 5, "discard_forever": true, "edges_undirected": true,
+    "bridge": "B", "enter_by": 9, "max_entry_weight": 3, "flood_after_action": 10
+  },
+  "edges": ["SA", "AL", "LJ", "JR", "JB", "BP", "JC", "CD", "DE", "EF", "FP"],
+  "items": [
+    {"at": "A", "name": "진주", "weight": 1, "value": 3000},
+    {"at": "L", "name": "금괴", "weight": 2, "value": 7000},
+    {"at": "R", "name": "왕관", "weight": 2, "value": 9000},
+    {"at": "C", "name": "산호", "weight": 1, "value": 3500}
+  ],
+  "scenery": {"at": "J", "id": "rumor-five", "kind": "rumor", "text": "왕관까지 챙겨도 막배까지 딱 5수!"}
+}

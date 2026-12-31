@@ -1,0 +1,13 @@
+# 개인 보관 자료와 로컬 환경
+*Master_Prompt*
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+*.local
+secrets/
+credentials*.json
+node_modules/
+dist/
