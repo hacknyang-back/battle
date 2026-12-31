@@ -14,7 +14,7 @@
 
 [새 규칙](docs/G01-archipelago.md) · [GI01~20과 사진](evidence/G01-archipelago/verification.md) · [비교 계획](docs/G01-evaluation.md) · [군도 익명 관찰지](docs/G01-class.html)
 
-원본과 군도 회귀시험을 통과했어요. 3,600판 중 미완료 0건이에요. 정찰로 얻은 정보의 영향과 날씨 자체의 영향을 분리해 봐야 해요. 25곳에서는 상황 반응의 평균 점수 우위가 불확실해요. 첫 5명 관찰은 **WAITING**, 실모델·실물 휴대폰·운영체제 클립보드는 **NOT RUN**이에요.
+[추가 검증과 사진](evidence/G01-archipelago/followup.md)에서 최신 결과를 확인하세요. 원본과 군도 회귀시험을 통과했어요. 새 tide/2 평가 3,600판 중 미완료 0건이에요. 정찰로 얻은 정보의 영향과 날씨 자체의 영향을 분리해 봐야 해요. 25곳에서는 상황 반응의 평균 점수 우위가 불확실해요. 첫 5명 관찰은 **WAITING**, 실모델·실물 휴대폰·운영체제 클립보드는 **NOT RUN**이에요.
 
 ## 막배섬에서 내 AI로 한 판
 
@@ -65,7 +65,7 @@ npm.cmd test
 Invoke-Item .\dist\Arena.html
 ```
 
-`npm.cmd run test:sea`는 군도만 검사해요. 사진은 `node tests/sea-browser.mjs --capture`로 갱신해요. 기존 05 파일을 dist/baseline.html에 별도로 두면 같은 세션에서 이전 성능도 측정해요. [변경 파일과 작업 이력](DEV_LOG.md)을 확인하세요. 두 비공개 원문은 계속 Git 바깥에 보관하세요.
+`npm.cmd run test:sea`는 군도만 검사해요. 기본 시험은 사진을 dist/regression에 남겨요. DEV2·VAL2 [비교 명령](docs/G01-evaluation.md) 후 `node tools/sea-roundtrip.mjs`로 전수 복구를 재현해요. 기존 05 파일을 dist/baseline.html에 별도로 두면 같은 세션에서 이전 성능도 측정해요. [변경 파일과 작업 이력](DEV_LOG.md)을 확인하세요. 두 비공개 원문은 계속 Git 바깥에 보관하세요.
 
 ## 다음에 이어서 할 때
 

@@ -10,7 +10,7 @@
 | 04 기술 승인 | [직접 플레이](evidence/04/verification.md) · [5명 관찰지](docs/04-class.pdf) |
 | G02 설계 PASS | [경마 설계와 검산](docs/G02-design.md)까지 완료했어요. 경마 제작은 시작하지 않았어요. |
 | 05 기술 PASS | [AI로 한 판](evidence/05/verification.md) · [참가 방법](docs/arena-turn-1.md) · 실제 모델은 NOT RUN |
-| G01 확장 기술 PASS | [군도 규칙](docs/G01-archipelago.md) · [검증표](evidence/G01-archipelago/verification.md) · [익명 관찰](docs/G01-class.html) WAITING |
+| G01 확장 기술 PASS | [군도 규칙](docs/G01-archipelago.md) · [추가 검증](evidence/G01-archipelago/followup.md) · [검증표](evidence/G01-archipelago/verification.md) · [익명 관찰](docs/G01-class.html) WAITING |
 | 여기서 정지 | 06과 G02 제작은 아직 시작하지 않았어요. |
 
 ## 집에서 시작할 순서

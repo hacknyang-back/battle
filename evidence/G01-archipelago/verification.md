@@ -1,4 +1,6 @@
-# G01 군도 · Windows 검증 기록
+# G01 군도 · Windows 최초 검증 기록
+
+아래는 tide/1 당시의 결과다. 최신 빌드와 tide/2 결과는 [추가 검증](followup.md)을 참고한다.
 
 2026-12-31 · 공통 단계는 ARENA 05 유지 · **기술 PASS** · 밸런스 일부 보완 · 첫 관찰 WAITING
 
