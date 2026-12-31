@@ -191,7 +191,9 @@ try{
   const importFile=raw=>p.getByLabel('개인 경마 기록').setInputFiles({name:'trip.json',mimeType:'application/json',buffer:Buffer.from(raw)});
   await importFile(data.slice(0,-6));await p.getByText(/끊겼/).waitFor();
   assert.deepEqual(record,(await rows())[0]);
-  await p.keyboard.press('Escape');await click('rExit');await click('toSea');await click('seaExit');
+  await p.keyboard.press('Escape');await click('rExit');await click('toSea');
+  assert.equal(await p.getByLabel('배속').count(),1,'군도 배속과 경마 속도의 이름 충돌');
+  await click('seaExit');
   assert.deepEqual(await p.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),old),saved);
   await p.evaluate(k=>localStorage.removeItem(k),key);
   await p.reload();await open();await click('rHistory');await importFile(data);
@@ -211,7 +213,9 @@ try{
   await click('rLobby');await click('rFree');await action('P').tap();
   await p.reload();await open();await click('rHistory');await p.locator('#raceDialog .rWide').first().click();
   assert.equal((await rows())[0].steps.length,1);
-  await click('rExit');await click('toSea');await click('seaExit');await open();
+  await click('rExit');await click('toSea');
+  assert.equal(await p.getByLabel('배속').count(),1,'군도 배속과 경마 속도의 이름 충돌');
+  await click('seaExit');await open();
   assert.deepEqual(await p.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),old),saved);
   console.log('G02 시범 6종·배속·끌기·AI 파일·복구·두 생성기 일지 보존 PASS');
   await viewport(1366,768);await p.locator('#rStill').check();
