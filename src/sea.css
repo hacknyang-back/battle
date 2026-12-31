@@ -31,7 +31,7 @@
 #seaPanel>button,#seaDeck>button,#seaEvents>button{margin:4px 4px 0 0}
 .seaAlert,#seaMessage:not(:empty),#seaWarning:not(:empty){padding:8px 12px;background:#fff0d6;border-radius:10px;color:#913b18;font-weight:bold}
 .seaChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}
-#seaApp .seaChoices button{padding:6px;font-size:13px;color:#154758;background:#e4f4ed}
+#seaApp .seaChoices button{flex-direction:column;gap:0;padding:6px;font-size:13px;color:#154758;background:#e4f4ed}
 #seaApp .seaChoices button.gold{background:#ffd66c}
 #seaDeck{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
 #seaDeck input[type=range]{width:100%;margin:8px 0}
@@ -78,4 +78,15 @@
   #seaApp .seaChoices button{font-size:12px;min-height:45px}
   #seaDeck .seaLine>*{font-size:13px;padding:3px 6px}
   #seaEvents,#seaPair>div{padding:10px}
+}
+
+#seaApp .seaChoices span{display:block;font-size:12px;font-weight:500;color:#245865;margin-top:2px}
+#seaEvents [data-due]{font-weight:bold;color:#185b62}
+#seaApp .seaTimeline [data-event]{border:1px dashed #bd7b32;background:#fff1d6;color:#834209}
+#seaDeck>div>button{margin:4px 4px 0 0}
+#seaDeck input[type=range]{cursor:pointer;touch-action:pan-y;accent-color:#00776a}
+#seaApp button,#seaApp select,#seaApp summary{scroll-margin-top:110px}
+@media(max-width:820px){
+  #seaApp .seaChoices button{padding:5px 3px}
+  #seaApp .seaChoices span{font-size:11px}
 }

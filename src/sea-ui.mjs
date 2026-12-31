@@ -38,6 +38,7 @@ function summary(r) {
 }
 export function installSea({getCat,find,face,stop,live}) {
   let store,run,idx,playing=false,timer,scene=-1,twin,origin,view,profile=25;
+  let resetAnswer,returnView;
   let overview=false,speed=1,revision=0,hand=false,seenEnd=false,report,prediction='',lastTap=-Infinity;
   const sea=$('seaApp'),old=document.querySelector('main.wrap'),head=document.querySelector('header'),panel=$('seaPanel');
   const modal=$('seaDialog'),deck=$('seaDeck'),map=$('seaMap'),events=$('seaEvents');
@@ -63,12 +64,13 @@ export function installSea({getCat,find,face,stop,live}) {
   }
   function newView(z,id){return {zone:z,center:id,x:0,y:0,zoom:1}}
   function focus(z,id) {
-    view=newView(z,id);if(ongoing()&&run.record.mode==='ai')render();else paint();
+    view=newView(z,id);paint();
   }
   function own() {
     const s=frame();focus(run.w.nodes[s.at],s.at);
   }
   function paint() {
+    resetAnswer?.();
     const v=current();
     const trail=run.frames.slice(0,idx+1).map(s=>({at:s.at,zone:run.w.nodes[s.at]}));
     chart(map,v,trail,pictures[run.record.cat],focus,view);
@@ -93,7 +95,7 @@ export function installSea({getCat,find,face,stop,live}) {
     load(demo(i,cat,side),{example:i,sibling:scenes[i][4]?demo(i,cat,1-side):null});
   }
   function persist(n) {
-    if(n.record.attempt!=='branch')store.save(n);
+    if(n.record.attempt!=='branch'||store.rows.some(row=>row.id===n.record.id))store.save(n);
     return n;
   }
   function begin(mode,same=false,model='미확인',effort='미확인') {
@@ -106,7 +108,7 @@ export function installSea({getCat,find,face,stop,live}) {
     load(n,{index:n.record.end.score===null?n.s.d:0});
   }
   function depart() {
-    if(ongoing()&&run.record.attempt!=='branch')run=persist(note(run,'pause'));
+    if(ongoing()&&!origin)run=persist(note(run,'pause'));
     pause();revision++;sea.hidden=true;head.hidden=false;old.hidden=false;
     $('toSea').focus();
   }
@@ -152,7 +154,7 @@ export function installSea({getCat,find,face,stop,live}) {
         const existing=store.rows.find(r=>r.id===n.record.id);
         if(existing&&JSON.stringify(existing)!==JSON.stringify(n.record))throw Error('같은 경기의 다른 기록이 있어 덮어쓰지 않았어요.');
         if(!modal.open||!input.isConnected)return;
-        if(!existing)persist(n);
+        if(!existing)store.save(n);
         resume(n);
       }catch(e){message.textContent=e.message}
     };
@@ -191,8 +193,15 @@ export function installSea({getCat,find,face,stop,live}) {
     playing=true;render();schedule();
   }
   function replayControls(v) {
-    const controls=el('div','','seaLine'),bar=el('input');bar.id='seaSeek';
-    bar.type='range';bar.min=0;bar.max=run.s.d;bar.value=idx;bar.setAttribute('aria-label','결정 이동');
+    // Keep the native range attached while Chrome is dragging its thumb.
+    const controls=el('div','','seaLine'),bar=$('seaSeek')??el('input');
+    if(!bar.isConnected) {
+      deck.replaceChildren(el('b'),bar,el('div'));
+      bar.id='seaSeek';
+    }
+    const commands=deck.lastElementChild;
+    bar.type='range';bar.min=0;bar.max=run.s.d;bar.value=idx;
+    bar.setAttribute('aria-valuetext',idx+'번째 결정 · '+v.t+'시');bar.setAttribute('aria-label','결정 이동');
     bar.oninput=()=>jump(Number(bar.value));
     const play=btn(playing?'Ⅱ 정지':'▶ 재생',toggle,'strong');play.id='seaPlay';
     const prev=btn('이전',()=>jump(idx-1)),next=btn('다음',()=>jump(idx+1));
@@ -206,8 +215,9 @@ export function installSea({getCat,find,face,stop,live}) {
       const time=run.w.events[0]?.start;
       jump(Math.max(0,run.frames.findIndex(s=>s.t>=time)-1));
     });
-    deck.append(el('b',idx+' / '+run.s.d+' 결정 · '+(overview?'관객 전경':'당시 냥이 시야')),bar,controls,lens,clip);
-    if(twin)deck.append(btn('다른 쪽 재생',()=>load(twin,{example:scene,sibling:run})));
+    deck.firstElementChild.textContent=idx+' / '+run.s.d+' 결정 · '+(overview?'관객 전경':'당시 냥이 시야');
+    commands.replaceChildren(controls,lens,clip);
+    if(twin)commands.append(btn('다른 쪽 재생',()=>load(twin,{example:scene,sibling:run})));
   }
   function compare(a,i) {
     const s=a.frames[Math.min(i,a.s.d)],v=observe(a.w,s),end=result(a.w,s);
@@ -227,13 +237,14 @@ export function installSea({getCat,find,face,stop,live}) {
   }
   function retry(i) {
     const parent=run;
+    returnView={index:parent.s.d,example:scene,sibling:twin};
     load(branch(parent,i),{index:i,parent});
   }
   function finish() {
     const r=run.record;
     panel.append(el('h2',(r.end.status==='boarded'?'승선 성공':'배를 놓쳤어요')+' · '+money(r.end.score)),
       el('p','행동 재현 확인 · '+(r.mode==='ai'?(intervention(r)?'사람 개입':'AI만 참여')+' (사용자 신고) · '+r.model+' / '+r.effort:modeName[r.mode])));
-    if(origin)panel.append(btn('원경기로 복귀',()=>load(origin,{index:origin.s.d})));
+    if(origin)panel.append(btn('원경기로 복귀',()=>load(origin,returnView)));
     else {
       panel.append(btn('다른 선택',()=>retry(report?.before??Math.max(0,idx-1)),'strong'),
         btn('같은 조건 재도전',()=>guard(()=>begin('direct',true))),
@@ -261,8 +272,16 @@ export function installSea({getCat,find,face,stop,live}) {
   function direct(v) {
     const grid=el('div','','seaChoices'),expected=revision;
     for(const [i,a] of v.legal.entries()) {
+      const [verb,id]=a.id.split('_');
+      const item=v.known_items.find(i=>verb==='MOVE'?i.at===id&&i.status==='here':i.id===id);
+      const road=verb==='MOVE'&&v.known_edges.find(e=>other(e,v.at)===id);
+      const port=verb==='MOVE'&&v.ports.find(p=>p.at===id);
       const b=btn((i+1)+' '+label(v,a.id)+' · '+a.cost+'h',()=>choose(a.id,expected),
         a.id.startsWith('TAKE')||a.id.startsWith('BOARD')?'gold':'');
+      const hint=verb==='DROP'?'영구 소실 −'+money(item.value)+' · '+item.weight+'칸':
+        verb==='MOVE'?[road.safe?'⚑ 안전':road.cap<v.capacity?'다리 '+road.cap+'칸':'',
+          port?port.name:item?item.name+' '+item.weight+'칸':''].filter(Boolean).join(' · '):'';
+      if(hint)b.append(el('span',hint));
       b.dataset.action=a.id;grid.append(b);
     }
     panel.append(grid);
@@ -285,6 +304,8 @@ export function installSea({getCat,find,face,stop,live}) {
     let preview=null,serial=0;
     const valid=()=>box.isConnected&&version===revision;
     const invalid=()=>{serial++;preview=null;approve.disabled=true;message.textContent=''};
+    // Map navigation invalidates a pending confirmation or file read, not the draft or refusal.
+    resetAnswer=()=>{if(preview)invalid();else serial++};
     const failures=()=>notesAt(run).filter(s=>s.startsWith('bad')).length;
     function reject(code) {
       const errors={'bad-format':'형식 또는 크기를 확인하세요.','bad-id':'다른 경기 또는 지난 결정입니다.','bad-action':'현재 허용되지 않은 행동입니다.'};
@@ -358,6 +379,7 @@ export function installSea({getCat,find,face,stop,live}) {
     panel.append(box);approve.disabled=true;update();
   }
   function render() {
+    resetAnswer=null;
     const s=frame(),v=current(),r=run.record,cat=find(r.cat),isLive=ongoing(),end=result(run.w,s);
     if(end.score!==null)seenEnd=true;
     const focusId=document.activeElement.id;
@@ -370,7 +392,7 @@ export function installSea({getCat,find,face,stop,live}) {
     $('seaTitle').textContent=(scene>=0?'설계 시범 · '+scenes[scene][0]:modeName[r.mode]+' · '+(r.mode==='bot'?r.model:attempts[r.attempt]))+'  /  '+v.t+'시';
     $('seaWarning').textContent=store.warning;
     const ports=$('seaDeadlines');ports.replaceChildren();
-    for(const p of v.ports)ports.append(btn(p.name+' '+p.at+' · '+(p.due<=v.t?'출항':p.due+'시'),()=>focus(p.zone,p.at)));
+    for(const p of v.ports)ports.append(btn(p.name+' '+p.at+' · '+(s.boarded&&p.at===s.at?'승선 완료':p.due<=v.t?'출항':p.due+'시'),()=>focus(p.zone,p.at)));
     const z=run.w.nodes[v.at],here=v.known_items.find(i=>i.at===v.at&&i.status==='here');
     const recent=v.observed_events.filter(e=>e.time>(run.frames[idx-1]?.t??-1));
     const news=recent.at(-1)??v.forecasts.at(-1);
@@ -380,7 +402,7 @@ export function installSea({getCat,find,face,stop,live}) {
       const overload=here&&here.weight+v.weight>v.capacity;
       if(overload)panel.append(el('p','가방이 '+(here.weight+v.weight-v.capacity)+'칸 부족해요.','seaAlert'));
       panel.append(el('h2',here?here.name+' · '+money(here.value)+' / '+here.weight+'칸':
-        v.ports.some(p=>p.at===v.at)?(v.legal.some(a=>a.id.startsWith('BOARD'))?'배에 오를 수 있어요':'승선 시간이 모자라요'):
+        v.ports.some(p=>p.at===v.at)?(v.legal.some(a=>a.id.startsWith('BOARD'))?(v.ports.some(p=>p.at===v.at&&p.due===v.t+1)?'이 배에 오를 마지막 1시간이에요':'배에 오를 수 있어요'):'승선 시간이 모자라요'):
           idx?'무엇을 선택할까요?':'배에 올라야 점수를 얻어요'));
       if(news)panel.append(el('p',bulletin(v,news),'seaAlert'));
       const nearby=routes(v).filter((_,i)=>other(v.known_edges[i],v.at));
@@ -389,10 +411,10 @@ export function installSea({getCat,find,face,stop,live}) {
         if(r.mode==='ai')aiControls(v);
         else direct(v);
         if(origin&&profile!==8&&s.d>r.after)panel.append(btn('상황 반응 봇에게 남은 수 맡기기',autoBranch));
-        if(origin)panel.append(btn('분기 그만하기',()=>load(origin,{index:origin.s.d})));
+        if(origin)panel.append(btn('분기 그만하기',()=>load(origin,returnView)));
         else panel.append(btn('중단 · 기록 보기',()=>guard(()=>{run=persist(note(run,'pause'));showDemo(({8:0,25:3,50:4})[profile]);$('seaHistory').click()})));
       } else {
-        panel.append(el('p',idx?'확인한 길 '+v.known_edges.length+'개 · 물건은 한 번만 주워요.':'안개 속 길은 가까이 가야 보여요. 항구에 도착해도 승선에 한 시간이 필요해요.'));
+        panel.append(el('p',idx?'확인한 길 '+v.known_edges.length+'개 · 물건은 한 번만 주워요.':profile===8?'모든 길이 보여요. 세 번째 행동 직후 물길 하나가 닫혀요.':'안개 속 길은 가까이 가야 보여요. 항구에 도착해도 승선에 한 시간이 필요해요.'));
         if(seenEnd&&!origin)panel.append(btn('여기서 다른 선택',()=>retry(idx),'strong'));
         if(v.legal.length>1&&!seenEnd) {
           panel.append(el('p','나라면? · 경기에는 영향이 없어요.'));
@@ -402,10 +424,9 @@ export function installSea({getCat,find,face,stop,live}) {
     }
     const deadlines=v.ports.filter(p=>v.known_edges.some(e=>other(e,v.at)===p.at&&v.legal.some(l=>l.id==='MOVE_'+p.at&&l.cost+v.t+1>p.due)));
     if(isLive&&deadlines.length)panel.prepend(el('p',deadlines.map(p=>p.name).join(', ')+'에 도착해도 승선할 1시간이 모자라요.','seaAlert'));
-    deck.replaceChildren();
     if(!isLive)replayControls(v);
-    else deck.append(el('b','결정 '+(s.d+1)+' · '+v.t+'시 / '+run.w.limit+'시'),
-      el('p','지도는 살펴보기 전용이에요. 이동은 출발 때의 비용을 써요. 정찰은 두 걸음 안을 살피며 새 정보가 없을 수도 있어요.'));
+    else deck.replaceChildren(el('b','결정 '+(s.d+1)+' · '+v.t+'시 / '+run.w.limit+'시'),
+      el('p',profile===8?'세 번째 행동 직후 J–B 또는 J–C가 닫혀요. 지도는 살펴보기 전용이에요.':'지도는 살펴보기 전용이에요. 이동은 출발 때의 비용을 써요. 정찰은 두 걸음 안을 살피며 새 정보가 없을 수도 있어요.'));
     if(origin||twin){
       const otherRun=origin??twin;
       $('seaPair').replaceChildren(...[run,otherRun].map((a,k)=>{
@@ -421,10 +442,25 @@ export function installSea({getCat,find,face,stop,live}) {
     $('seaPair').hidden=!origin&&!twin;
     if(!origin&&!twin)$('seaPair').replaceChildren();
     const timeline=el('div','','seaTimeline');
-    for(const f of run.frames.slice(1,idx+1))timeline.append(btn(f.t+'시 '+label(v,f.actions.at(-1)),()=>jump(f.d)));
+    const deadlinesRow=el('div','','seaLine');
+    for(const p of v.ports){
+      const badge=el('span','⚑ '+p.name+' '+p.due+'시 마감');
+      badge.dataset.due=p.due;deadlinesRow.append(badge);
+    }
+    for(const f of run.frames.slice(1,idx+1)){
+      const turn=btn(f.t+'시 '+label(v,f.actions.at(-1)),()=>jump(f.d));
+      const markers=v.observed_events.filter(e=>e.time>run.frames[f.d-1].t&&e.time<=f.t);
+      function marker(e) {
+        const b=btn((e.mid?'이동 중 ':'')+e.time+'시 '+({alert:'◷ 예보',hit:'◆ 발생',clear:'✓ 해제',expire:'✓ 복구'})[e.type],()=>jump(f.d));
+        b.dataset.event=e.time;b.title=bulletin(v,e);timeline.append(b);
+      }
+      markers.filter(e=>e.mid).forEach(marker);
+      timeline.append(turn);
+      markers.filter(e=>!e.mid).forEach(marker);
+    }
     if(isLive)for(const b of timeline.children)b.disabled=true;
     const notes=v.observed_events.map(e=>el('p',bulletin(v,e)));
-    events.replaceChildren(el('b','항해 기록 · 행동과 방송'),timeline,...notes,
+    events.replaceChildren(el('b','항해 기록 · 행동과 방송'),deadlinesRow,timeline,...notes,
       info('길과 보물 목록 · '+v.known_nodes.length+'곳 확인',...routes(v).map(t=>el('p',t)),...v.known_nodes.map(n=>{
         const item=v.known_items.find(i=>i.at===n.id);
         return el('p',zone(n.zone)+' '+n.id+' · '+(!n.checked?'미확인':item?item.name+' '+item.id+' / '+item.weight+'칸 '+money(item.value)+' '+({bag:'소지',lost:'소실',here:'남음'})[item.status]:'없음'));
