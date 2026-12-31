@@ -1,0 +1,26 @@
+{
+  "chrome": "159.0.8154.113",
+  "node": "v26.15.1",
+  "oldMs": 90.20000004768372,
+  "readyMs": 105.5,
+  "before": {
+    "nodes": 1981,
+    "jsEventListeners": 126,
+    "usedSize": 3525780,
+    "dom": 970,
+    "records": 3
+  },
+  "p95": 5.299999952316284,
+  "after": {
+    "nodes": 1981,
+    "jsEventListeners": 126,
+    "usedSize": 3639200,
+    "dom": 970,
+    "records": 3
+  },
+  "games": 100,
+  "updates": 600,
+  "errors": 0,
+  "external": 0,
+  "html": 678943
+}

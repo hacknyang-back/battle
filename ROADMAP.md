@@ -1,6 +1,6 @@
 # HackNyang Arena 개발 순서
 
-**05 기술 시험과 G01 군도 확장을 마쳤어요.** 학생 관찰은 WAITING으로 따로 관리하며 개발을 막지 않아요. [실행 방법](STATUS.md)과 [개발 기록](DEV_LOG.md)을 먼저 읽으세요.
+**공통 05와 G01 군도, G02 막판 질주 기술 검증을 마쳤어요.** 학생 관찰은 WAITING으로 따로 관리하며 개발을 막지 않아요. [실행 방법](STATUS.md)과 [개발 기록](DEV_LOG.md)을 먼저 읽으세요.
 
 | 지금까지 | 확인할 곳 |
 |---|---|
@@ -8,16 +8,16 @@
 | 02 승인 | [심판과 기록](evidence/02/verification.md) |
 | 03 승인 | [화면 사진과 시험](evidence/03/verification.md) |
 | 04 기술 승인 | [직접 플레이](evidence/04/verification.md) · [5명 관찰지](docs/04-class.pdf) |
-| G02 설계 PASS | [경마 설계와 검산](docs/G02-design.md)까지 완료했어요. 경마 제작은 시작하지 않았어요. |
+| G02 V11 기술 PASS | [경마 규칙과 참가](docs/G02-design.md) · [제품 검증과 밸런스](evidence/G02/verification.md) · 사람 관찰 WAITING |
 | 05 기술 PASS | [AI로 한 판](evidence/05/verification.md) · [참가 방법](docs/arena-turn-1.md) · 실제 모델은 NOT RUN |
 | G01 확장 기술 PASS | [군도 규칙](docs/G01-archipelago.md) · [추가 검증](evidence/G01-archipelago/followup.md) · [검증표](evidence/G01-archipelago/verification.md) · [익명 관찰](docs/G01-class.html) WAITING |
-| 여기서 정지 | 06과 G02 제작은 아직 시작하지 않았어요. |
+| 여기서 정지 | 공통 06과 G03은 시작하지 않았어요. |
 
 ## 집에서 시작할 순서
 
-1. [인계 명령](STATUS.md#집에서-이어서-개발하기)으로 로컬 `local/g01-archipelago`의 HEAD와 시험을 확인해요. 원격 main은 05 인계 상태예요.
+1. [인계 명령](STATUS.md#집에서-이어서-개발하기)으로 로컬 `feature/g02-last-sprint`의 HEAD와 시험을 확인해요. 원격 main은 05 인계 상태예요.
 2. 군도에서 정찰로 보물이 드러나는 경우와 날씨로 길이 바뀌는 경우를 따로 살펴보세요. 25곳의 점수 우위는 불확실하고 계획한 길에 실제 날씨 변화가 적었어요. 후속 조정은 새 버전과 독립 조건으로 평가해요.
-3. 학생 5명은 별도 관찰이에요. 실모델 자동 참가와 G02 제작은 새 지시가 필요해요.
+3. 첫 관찰에서 진흙의 체력 낭비와 마지막 추월 이유가 읽히는지 확인하세요. 실모델 자동 참가와 다음 종목은 새 지시가 필요해요.
 
 ## 공통 단계
 

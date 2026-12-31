@@ -1,7 +1,17 @@
-# HackNyang Arena · G01 군도
+# HackNyang Arena · G02 막판 질주
 
-**2026-12-31 · 공통 ARENA 05와 G01 군도 기술 시험 PASS**
-브랜치 `local/g01-archipelago`는 인계 커밋 `973e052c`에서 시작했어요. 원격에는 군도 기능이 없어요. G02는 설계만 완료했고 공통 06은 시작하지 않았어요.
+**2027-01-01 · 공통 ARENA 05, G01 군도, G02 막판 질주 기술 시험 PASS**
+
+`feature/g02-last-sprint`는 `local/g01-archipelago`의 e221640에서 시작했어요. main은 973e052c예요. 공통 06과 G03은 시작하지 않았어요.
+
+## 경마 한 판
+
+1. Chrome에서 `dist\Arena.html`을 열고 **냥이 경마 → 첫 경기 배우기**를 선택하세요.
+2. P → C → P → D → C → D를 누르세요. 5구간에서 41m로 2m 뒤졌다가 마지막 뒷바람에서 15m를 더 달려 56m로 단독 우승해요.
+3. **마지막 선택 바꾸기**에서 P를 누르면 이번에는 51m예요. 원경기와 분기 기록은 따로 남아요.
+4. **경기 준비**에서 자유 경기, 시범 관전 6종, 전략 관전 8종, 내 AI를 고를 수 있어요. **중단 · 준비로**를 누른 판은 **일지 · 복구**에서 여세요.
+
+[경마 규칙과 참가 방법](docs/G02-design.md) · [제품 검증과 화면](evidence/G02/verification.md) · 실제 관객 WAITING, 실모델 NOT RUN
 
 ## 1분 안에 보기
 
@@ -47,11 +57,11 @@
 - [04 검증 기록과 화면 사진](evidence/04/verification.md) · [개발 순서](ROADMAP.md) · [개발 기록](DEV_LOG.md)
 - [01 독립 검산](evidence/01/verification.md) · [02 심판](evidence/02/verification.md) · [03 관전](evidence/03/verification.md)
 - 규칙은 G01 `last-boat/1`, 지도는 `pier-01`이에요. Windows Chrome에서 시험했어요. 실제 휴대폰과 사용자 관찰은 미실시예요.
-- G02 구현은 별도 지시가 필요해요. G03~G10도 시작하지 않았어요.
+- G03~G10은 시작하지 않았어요.
 
 ## 집에서 이어서 개발하기
 
-Windows PowerShell 5.1, Node.js 26.15.1, npm 11.21.3, 기본 위치의 정식 Chrome 159에서 확인했어요. 같은 로컬 저장소와 브랜치인지 먼저 확인하세요. 군도 커밋을 다른 PC로 보내거나 원격과 합치지 않았어요.
+Windows PowerShell 5.1, Node.js 26.15.1, npm 11.21.3, 기본 위치의 정식 Chrome 159에서 확인했어요. 같은 로컬 저장소와 브랜치인지 먼저 확인하세요. G01과 G02는 각각 별도 브랜치로 관리해요.
 
 ```powershell
 git status --short --branch
@@ -65,10 +75,10 @@ npm.cmd test
 Invoke-Item .\dist\Arena.html
 ```
 
-`npm.cmd run test:sea`는 군도만 검사해요. 기본 시험은 사진을 dist/regression에 남겨요. DEV2·VAL2 [비교 명령](docs/G01-evaluation.md) 후 `node tools/sea-roundtrip.mjs`로 전수 복구를 재현해요. 기존 05 파일을 dist/baseline.html에 별도로 두면 같은 세션에서 이전 성능도 측정해요. [변경 파일과 작업 이력](DEV_LOG.md)을 확인하세요. 두 비공개 원문은 계속 Git 바깥에 보관하세요.
+`npm.cmd run test:sprint`는 경마, `npm.cmd run test:sea`는 군도만 검사해요. 기본 시험은 사진을 dist/regression에 남겨요. DEV2·VAL2 [비교 명령](docs/G01-evaluation.md) 후 `node tools/sea-roundtrip.mjs`로 전수 복구를 재현해요. 기존 05 파일을 dist/baseline.html에 별도로 두면 같은 세션에서 이전 성능도 측정해요. [변경 파일과 작업 이력](DEV_LOG.md)을 확인하세요. 두 비공개 원문은 계속 Git 바깥에 보관하세요.
 
 ## 다음에 이어서 할 때
 
-> G01 군도 결과와 저조한 경로 변화 빈도를 확인하고, 첫 5명 익명 관찰에서 경보와 실제 통행 변화를 구별했는지 기록해. 공통 06이나 다른 종목은 시작하지 마.
+> G02에서 진흙과 뒷바람의 차이, 5구간 격차와 결승 역전 이유가 읽히는지 관찰해. G01 학생 관찰은 따로 유지해. 공통 06이나 다른 종목은 시작하지 마.
 
 실제 참여자가 있을 때만 진행해요. 기술 시험과 별도로 관리하고, 공개와 배포는 승인되지 않았어요.
