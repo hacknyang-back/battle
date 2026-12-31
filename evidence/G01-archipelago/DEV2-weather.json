@@ -1,0 +1,22 @@
+{
+  "25": {
+    "maps": 100,
+    "actions": 14,
+    "scores": 3,
+    "boarding": 3,
+    "up": 1,
+    "down": 2,
+    "mean": -220
+  },
+  "50": {
+    "maps": 100,
+    "actions": 13,
+    "scores": 2,
+    "boarding": 1,
+    "up": 1,
+    "down": 1,
+    "mean": -200
+  },
+  "id": "DEV2",
+  "generator": "tide/2"
+}

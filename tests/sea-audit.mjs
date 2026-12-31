@@ -77,10 +77,17 @@ const memory=process.memoryUsage().heapUsed;
 const outcome=escape(base.w,state);
 assert(outcome);
 console.log('GI13 계산 시료',Math.round(performance.now()-perf),'ms, 전경 탐색',outcome.expanded,'최대 시간층',outcome.peak,'힙 변화',process.memoryUsage().heapUsed-memory);
-for(const code of ['DEV','VAL']){
+for(const code of ['DEV','VAL','DEV2','VAL2']){
   const set=JSON.parse(readFileSync('evidence/G01-archipelago/'+code+'-summary.json'));
   for(const n of [25,50]){
     const t=set[n];
+    if(code.endsWith('2')){
+      const weather=JSON.parse(readFileSync('evidence/G01-archipelago/'+code+'-weather.json'));
+      assert.equal(weather.generator,set.generator);
+      const row=weather[n];
+      assert.equal(row.maps,100);assert.equal(row.up+row.down,row.scores);
+      assert(t.policies.react.impact>=30&&t.policies.react.changes>=15);
+    }
     assert.equal(t.misses,0);assert.equal(t.pairs.n,100);assert.equal(t.safe.n,100);
     assert.equal(t.policies.random.runs,500);
     for(const c of [t.pairs,t.safe])for(const pair of [...c.wins,...c.losses,...c.misses]){

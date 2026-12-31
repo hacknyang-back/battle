@@ -1,0 +1,22 @@
+{
+  "25": {
+    "maps": 100,
+    "actions": 14,
+    "scores": 2,
+    "boarding": 2,
+    "up": 2,
+    "down": 0,
+    "mean": 300
+  },
+  "50": {
+    "maps": 100,
+    "actions": 17,
+    "scores": 7,
+    "boarding": 4,
+    "up": 5,
+    "down": 2,
+    "mean": 670
+  },
+  "id": "VAL2",
+  "generator": "tide/2"
+}
