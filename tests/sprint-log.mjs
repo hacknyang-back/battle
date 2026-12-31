@@ -66,3 +66,13 @@ assert.equal((await done)[0],0);
 assert.equal(racer.record.steps.length,6);assert.equal(racer.record.steps.flatMap(s=>s.rows.slice(1)).length,30);
 assert.throws(()=>requestRace(racer));
 console.log('G02 파일·대화·표준 입출력 6결정 / CPU 30행동, 19냥이, 거절·중복·복구·분기 PASS',racer.record.end);
+
+// A legally replayable race cannot be relabelled as the fixed tutorial.
+const free=enter({cat:'neo',course:'FMWHWF'});
+assert.throws(()=>restoreRace(JSON.stringify({...free.record,kind:'guide'})));
+const full=library({getItem:db.getItem,setItem:db.setItem});
+for(let i=0;i<20;i++)full.save(fresh());
+assert.throws(()=>full.save(fresh()));
+const quota=library({getItem:()=>null,setItem(){throw Error('quota')}});
+quota.save(hand);assert.equal(quota.rows.length,1);assert(quota.warning);
+console.log('G02 고정 시범 코스·저장 한도·저장 실패 보호 PASS');

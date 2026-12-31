@@ -1,5 +1,5 @@
 import roster from '../fixtures/roster.json' with {type:'json'};
-import {game,lineUp,randomCourse,raceView,runLeg,finish,options,surfaces} from './sprint.mjs';
+import {game,R01,lineUp,randomCourse,raceView,runLeg,finish,options,surfaces} from './sprint.mjs';
 
 export const key='arena.last-sprint.v1';
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(v);
@@ -11,6 +11,7 @@ export function enter({cat,course=randomCourse(),kind='direct',label='',id=crypt
   check(['direct','guide','ai','branch','demo','bot','retry'].includes(kind),'참가 방식 오류');
   check(typeof label==='string'&&/^[\p{L}\p{N} .()+_-]{0,48}$/u.test(label)&&!/(sk-|ghp_|AKIA|github_pat_|api[_-]?key)/i.test(label),'이름은 개인 정보 없이 48자 이내로 적으세요.');
   check(kind==='branch'?uuid(parent)&&parent!==id&&Number.isInteger(after)&&after>=0&&after<6:parent===null&&after===0,'분기 정보 오류');
+  check(!['guide','demo'].includes(kind)||course===R01,'첫 경기와 시범은 R01 코스만 가능해요.');
   const race=lineUp(course);
   return {race,record:{format:'sprint-log/1',game,id,cat,course,kind,label,parent,after,steps:[],errors:[],paused:false,end:null}};
 }
@@ -114,9 +115,9 @@ export function requestRace(a){
   const v=raceView(a.race);
   return {protocol:game,run_id:r.id,decision_id:decision(v.leg),...v,
     rules:{goal:'6구간 누적 거리 최대, 동점 공동',max_energy:6,energy_delta:{C:2,P:-1,D:-3},
-      roads:surfacesCopy(),meters:Object.fromEntries(Object.keys(surfaces).map(road=>[road,options(road,6).map(x=>x.meters)])),order:'CPD'}};
+      roads:{...surfaces},meters:Object.fromEntries(Object.keys(surfaces).map(road=>[road,options(road,6).map(x=>x.meters)])),order:'CPD'}};
 }
-function surfacesCopy(){return {...surfaces}}
+
 export function parseRace(raw,q,chat=false){
   check(typeof raw==='string'&&bytes(raw)<=2048&&/^[ -~]+$/.test(raw),'format');
   let data;

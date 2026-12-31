@@ -125,4 +125,120 @@ try{
   assert(await action('D').isDisabled());assert(await action('P').isDisabled());
   assert.match(await text('rSide'),/부족/);
   console.log('G02 R01 실조작·시간축·분기·모바일·회전·중복 PASS');
+  await click('rLobby');await viewport(1366,768);
+  await p.locator('#rStill').check();
+  const jump=async i=>p.locator('#rSeek').evaluate((e,i)=>{e.value=i;e.dispatchEvent(new Event('input'))},i);
+  for(let i=0;i<6;i++){
+    await p.getByLabel('시범 경기').selectOption(String(i));await click('rDemo');await click('rPlay');
+    await jump(0);
+    assert.doesNotMatch(await text('rStory'),/우승/);
+    assert.equal(await p.locator('.rRoads .fog').count(),4);
+    assert.equal(await p.locator('#rSteps button').count(),0);
+    const scene=watch('archon',i);
+    for(let k=1;k<=6;k++){
+      await click('rNext');await checkTrack(scene.race.frames[k]);
+      if(i===3&&k===2)assert.match(await text('rStory'),/체력을 2 더/);
+    }
+    if(i===1){
+      assert.match(await text('rStory'),/공동 우승/);await shot('tie');
+      const box=await p.locator('#rSeek').boundingBox();
+      await p.mouse.move(box.x+box.width-8,box.y+box.height/2);await p.mouse.down();
+      await p.mouse.move(box.x+6,box.y+box.height/2,{steps:22});await p.mouse.up();
+      assert.equal(await p.inputValue('#rSeek'),'0');
+      await click('rNext');await click('rFirst');
+      await p.selectOption('#rSpeed','4');await click('rPlay');await p.waitForTimeout(350);await click('rPlay');
+      const paused=await p.inputValue('#rSeek');assert(+paused>=2&&+paused<6);
+      await p.waitForTimeout(450);assert.equal(await p.inputValue('#rSeek'),paused);
+    }
+    await click('rLobby');
+  }
+  await click('rAI');await p.locator('#raceDialog').getByLabel('모델 이름').fill('형식 시험');await press('내 AI로 출전');
+  const answer=p.getByLabel('경마 AI 답');
+  await answer.fill('D');await press('답 확인');await answer.fill('P');
+  assert(await p.getByRole('button',{name:'확정',exact:true}).isDisabled());
+  await answer.fill('D D');await press('답 확인');assert.match(await text('rSide'),/한 글자/);
+  const q0=requestRace(restoreRace(JSON.stringify((await rows())[0])));
+  await click('rLobby');await p.reload();await open();await p.locator('#rStill').check();
+  await click('rHistory');await p.locator('#raceDialog .rWide').first().click();
+  assert.deepEqual(requestRace(restoreRace(JSON.stringify((await rows())[0]))),q0);
+  const file=p.getByLabel('경마 응답 파일');
+  const packet=(q,action)=>({protocol:q.protocol,run_id:q.run_id,decision_id:q.decision_id,action});
+  const send=async data=>file.setInputFiles({name:'answer.json',mimeType:'application/json',buffer:Buffer.from(data)});
+  await p.getByText('참가용 JSON 교환',{exact:true}).click();
+  await send(JSON.stringify({...packet(q0,'C'),run_id:crypto.randomUUID()}));
+  await p.getByText(/두 번 거절/).waitFor();
+  await press('사람이 선택');await action('D').click();
+  assert.equal((await rows())[0].steps[0].source,'human');
+  await answer.fill('D');await press('답 확인');assert.match(await text('rSide'),/체력이 부족/);
+  await viewport(390,844);await shot('ai');
+  for(const [i,id] of [...'PPCCC'].entries()){
+    const q=requestRace(restoreRace(JSON.stringify((await rows())[0])));
+    if(i%2===0){
+      await p.getByText('참가용 JSON 교환',{exact:true}).click();
+      const [download]=await Promise.all([p.waitForEvent('download'),press('요청 저장')]);
+      const body=readFileSync(await download.path(),'utf8');
+      assert.deepEqual(JSON.parse(body),q);assert(!/course|seed|cat"|steps|move"/.test(body));
+      await send(JSON.stringify(packet(q,id)));
+    }else{await answer.fill(id);await press('답 확인')}
+    await press('확정');
+    assert.equal((await rows())[0].steps.length,i+2);
+  }
+  assert.match(await text('rSide'),/사람 개입/);
+  const [backup]=await Promise.all([p.waitForEvent('download'),press('개인 기록 저장 · 전체 코스 포함')]);
+  const data=readFileSync(await backup.path(),'utf8'),record=restoreRace(data).record;
+  assert.deepEqual(record,(await rows())[0]);
+  await click('rHistory');
+  const importFile=raw=>p.getByLabel('개인 경마 기록').setInputFiles({name:'trip.json',mimeType:'application/json',buffer:Buffer.from(raw)});
+  await importFile(data.slice(0,-6));await p.getByText(/끊겼/).waitFor();
+  assert.deepEqual(record,(await rows())[0]);
+  await p.keyboard.press('Escape');await click('rExit');await click('toSea');await click('seaExit');
+  assert.deepEqual(await p.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),old),saved);
+  await p.evaluate(k=>localStorage.removeItem(k),key);
+  await p.reload();await open();await click('rHistory');await importFile(data);
+  await p.waitForSelector('#rSeek');await jump(6);
+  assert.deepEqual(record,(await rows())[0]);await checkTrack(record.steps[5].rows);
+  await click('rLobby');await p.locator('#rStill').check();
+  await click('rAI');await press('내 AI로 출전');
+  await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.raceClipboard=t}}}));
+  for(let k=0;k<6;k++){
+    await press('관찰 복사');
+    const obs=await p.evaluate(()=>JSON.parse(window.raceClipboard.split('\n').at(-1)));
+    assert.deepEqual(obs,requestRace(restoreRace(JSON.stringify((await rows())[0]))));
+    assert.equal(obs.leg,k+1);
+    await answer.fill(obs.legal.at(-1).id);await press('답 확인');await press('확정');
+  }
+  assert.match(await text('rSide'),/AI만 참여/);
+  await click('rLobby');await click('rFree');await action('P').tap();
+  await p.reload();await open();await click('rHistory');await p.locator('#raceDialog .rWide').first().click();
+  assert.equal((await rows())[0].steps.length,1);
+  await click('rExit');await click('toSea');await click('seaExit');await open();
+  assert.deepEqual(await p.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),old),saved);
+  console.log('G02 시범 6종·배속·끌기·AI 파일·복구·두 생성기 일지 보존 PASS');
+  await viewport(1366,768);await p.locator('#rStill').check();
+  const cycle=async count=>p.evaluate(count=>{
+    const el=id=>document.getElementById(id),measure=[];
+    for(let i=0;i<count;i++){
+      el('rBot').click();
+      const range=el('rSeek');range.value=0;range.dispatchEvent(new Event('input'));
+      for(let j=0;j<6;j++){
+        const start=performance.now();
+        el('rNext').click();document.body.getBoundingClientRect();
+        measure.push(performance.now()-start);
+      }
+      if(!el('rStory').innerText.includes('우승'))throw Error('미완주');
+      el('rFirst').click();el('rLobby').click();
+    }
+    return measure;
+  },count);
+  await cycle(3);
+  report.before=await metrics();const times=[];
+  for(let i=0;i<10;i++)times.push(...await cycle(10));
+  report.p95=times.sort((a,b)=>a-b)[569];report.after=await metrics();
+  assert.equal(report.after.dom,report.before.dom);
+  assert.equal(report.after.records,report.before.records);
+  assert(report.after.jsEventListeners<=report.before.jsEventListeners+10);
+  assert(report.p95<100);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  Object.assign(report,{games:100,updates:times.length,errors:errors.length,external:external.length,html:readFileSync('dist/Arena.html').length});
+  console.log(report);writeFileSync(folder+'sprint-browser.json',JSON.stringify(report,null,2)+'\n');
 }finally{await browser.close()}
