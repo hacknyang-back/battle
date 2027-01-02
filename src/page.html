@@ -3,18 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src SCRIPT_HASHES; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>보물섬 대탈출 · HackNyang Arena</title>
-<style>/*style*/</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; connect-src CONNECT; script-src SCRIPT_HASHES; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>해커냥이 아레나</title>
+<style>/*style*/
+body:not(.night)>arena-night{display:none}body.night>:not(arena-night){display:none!important}body.night{padding:0;margin:0}#toNight{position:fixed;right:12px;bottom:12px;z-index:40;background:#17364b;color:#fff;padding:0 16px;min-height:42px}</style>
 </head>
-<body>
+<body class="night">
+<arena-night></arena-night>
+<button id="toNight" type="button">새 아레나로</button>
 <header><div class="wrap">
   <div class="brand"><svg viewBox="0 0 46 44" aria-hidden="true"><path fill="#16354c" d="M4 21 5 4 Q6 1 10 4L19 10Q24 9 28 10L37 4Q41 2 41 7L42 21Q47 41 23 41Q0 41 4 21"/><path d="M14 21v4m18-4v4m-13 4q4 5 8 0" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><path fill="#ffb931" d="m23 0 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>HackNyang <span>Arena</span></div>
   <div class="tools"><label><input type="checkbox" id="motion"> 모션 줄이기</label><button id="help">경기 규칙</button></div>
 </div></header>
 <main class="wrap">
   <nav class="modes" aria-label="경기 방식">
-    <button id="watch">관전</button><button id="human">직접 플레이</button>
+    <button id="toSprint">냥이 경마 ↗</button><button id="toSea">군도 탐험 ↗</button><button id="watch">관전</button><button id="human">직접 플레이</button>
     <button id="aiMenu" aria-haspopup="dialog">내 AI</button>
     <button id="mine">내 경기 다시 보기</button><span id="personal"></span>
   </nav>
@@ -104,6 +107,65 @@
   </section>
   <details id="log"><summary>지금까지의 경기 기록</summary><ol></ol></details>
 </main>
+<main id="race" hidden>
+  <nav id="rNav" aria-label="경마">
+    <button id="rExit">← 막배섬</button>
+    <h1><span>G02 · 냥이 경마</span>막판 질주</h1>
+    <label><input type="checkbox" id="rStill"> 모션 줄이기</label>
+    <button id="rHelp">규칙</button><button id="rHistory">일지 · 복구</button><button id="rLobby">경기 준비</button>
+  </nav>
+  <div id="rWarning" role="alert"></div><div id="rMsg" role="status"></div>
+  <div id="rGrid">
+    <section aria-label="경주로" style="min-width:0">
+      <div id="rTiming"></div>
+      <div id="rTrack"></div>
+      <div id="rStory" aria-live="polite"></div>
+      <div id="rControls" hidden>
+        <button id="rFirst">처음</button><button id="rPrev">이전</button>
+        <button class="rPrimary" id="rPlay">재생</button><button id="rNext">다음</button>
+        <input type="range" min="0" max="6" value="0" id="rSeek" aria-label="경마 재생 위치">
+        <select id="rSpeed" aria-label="경마 구간 재생 속도"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      </div>
+    </section>
+    <section id="rSide" aria-label="참가 및 선택"></section>
+  </div>
+  <section id="rNotes" hidden></section>
+</main>
+<dialog id="raceDialog" aria-label="경마 메뉴"></dialog>
+<main id="seaApp" hidden>
+  <nav aria-label="군도 경기">
+    <button id="seaExit">← 막배섬</button>
+    <select id="seaModes" aria-label="섬 고르기"><option value="8">갈라진 물길</option><option value="25">미지의 군도</option><option value="50">폭풍의 군도</option></select>
+    <button id="seaShow">시범 관전</button><button id="seaStart" class="strong">직접 플레이</button>
+    <button id="seaAI">내 AI</button><button id="seaHistory">일지 · 복구</button><button id="seaHelp">규칙</button>
+  </nav>
+  <section class="seaStats" aria-label="항해 현황">
+    <div id="seaCat"></div><div>남은 시간<b id="seaClock"></b></div>
+    <div>가방 가치<b id="seaBag"></b></div><div>짐 무게<b id="seaLoad"></b></div>
+    <div id="seaDeadlines"></div>
+  </section>
+  <p id="seaWarning" role="alert"></p><p id="seaMessage" role="status"></p>
+  <div class="seaLayout">
+    <section class="seaAtlas">
+      <div class="seaLine"><strong id="seaZone"></strong><span id="seaTitle"></span></div>
+      <svg id="seaMap" role="img" aria-label="발견한 길과 항구. 길과 보물 목록에서도 확인할 수 있어요."></svg>
+      <div class="seaLine seaTools">
+        <button id="seaHome">내 냥이로</button><button id="seaPorts">항구 보기</button>
+        <select id="seaZones" aria-label="구역 살펴보기"></select>
+        <button id="seaZoom" aria-label="확대">＋</button><button id="seaMinus" aria-label="축소">−</button>
+        <details><summary>이동</summary><div id="seaPan"></div></details>
+      </div>
+    </section>
+    <section class="seaSide">
+      <b class="seaRule">⚑ 배에 오르기 1시간</b>
+      <div id="seaPanel" aria-live="polite"></div>
+      <div id="seaDeck"></div>
+    </section>
+  </div>
+  <div id="seaPair" hidden></div>
+  <section id="seaEvents"></section>
+</main>
+<dialog id="seaDialog" aria-label="군도 메뉴"></dialog>
 <dialog id="aiSetup" aria-labelledby="aiTitle">
   <div class="dialogtop"><h2 id="aiTitle">내 AI로 한 판</h2><button class="close" aria-label="닫기">✕</button></div>
   <p>지금 쓰는 채팅에 관찰을 붙여넣고, 답으로 받은 행동 하나를 여기로 옮기세요. 최대 12수예요.</p>

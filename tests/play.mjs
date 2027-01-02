@@ -87,7 +87,7 @@ try {
   writeFileSync(capture?'docs/04-class.pdf':'dist/04-class.pdf',pdf);
   assert.equal(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length,1);
   console.log('수업용 A4 질문지 PDF 1쪽');
-  await p.goto(file('dist/Arena.html'));
+  await p.goto(file('dist/Arena.html')+'#classic');
   await p.check('#motion');
   const start=await frame();
   assert(await p.isHidden('#analysis'));

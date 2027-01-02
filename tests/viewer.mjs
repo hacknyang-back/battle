@@ -9,13 +9,13 @@ import {sites} from '../src/map.mjs';
 import golden from '../fixtures/golden.json' with {type:'json'};
 import roster from '../fixtures/roster.json' with {type:'json'};
 
-const url=pathToFileURL('dist/Arena.html').href;
+const url=pathToFileURL('dist/Arena.html').href+'#classic';
 const browser=await chromium.launch({channel:'chrome',headless:true});
 const errors=[],external=[];
 const ctx=await browser.newContext({viewport:{width:1366,height:768},hasTouch:true});
 await ctx.route(/^https?:/,r=>{external.push(r.request().url());return r.abort()});
 ctx.on('request',request=>{
-  if(!request.url().startsWith('data:') && request.url()!==url) external.push(request.url());
+  if(!request.url().startsWith('data:') && request.url()!==url&&request.url()!==url.split('#')[0]) external.push(request.url());
 });
 const p=await ctx.newPage();
 p.on('pageerror',e=>errors.push(e.message));
@@ -116,7 +116,7 @@ try {
   assert.equal(await text('turn'),'0수');
   assert.equal(await p.evaluate(()=>document.activeElement.id),'play');
   await p.locator('#pick').tap();
-  assert.equal(await p.locator('#grid button').count(),19);
+  assert.equal(await p.locator('#grid button').count(),24);
   for(const c of roster.cats){
     const button=p.locator('[data-id="'+c.id+'"]');
     await button.evaluate(b=>b.click());
@@ -154,7 +154,7 @@ try {
     await seek(Number(await p.getAttribute('#seek','max')));
     await shot('mobile-'+id);
   }
-  console.log('화면 PASS | 360×800, 390×844, 1366×768, 1920×1080, 125/150% 상당 CSS 폭 | 검색·기억·초기화·터치·키보드·19개 이미지와 링크');
+  console.log('화면 PASS | 360×800, 390×844, 1366×768, 1920×1080, 125/150% 상당 CSS 폭 | 검색·기억·초기화·터치·키보드·24개 이미지와 링크');
   await select('F04');
   await p.uncheck('#motion');
   await p.selectOption('#speed','2');

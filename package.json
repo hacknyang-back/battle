@@ -4,10 +4,18 @@
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node tests/engine.mjs && node tools/verify-sprint.mjs && node tests/relay.mjs && node tests/viewer.mjs && node tests/visibility.mjs && node tests/play.mjs && node tests/relay-browser.mjs"
+    "test": "node tests/engine.mjs && node tools/verify-sprint.mjs && node tests/relay.mjs && node tests/viewer.mjs && node tests/visibility.mjs && node tests/play.mjs && node tests/relay-browser.mjs && npm.cmd run test:sea && npm.cmd run test:sprint",
+    "test:sprint": "node tests/sprint.mjs && node tests/sprint-log.mjs && node tools/sprint-balance.mjs && node tests/sprint-browser.mjs && node tests/sprint-tab.mjs",
+    "test:sea": "node tests/archipelago.mjs && node tests/sea-depth.mjs && node tests/sea-guard.mjs && node tests/sea-scenes.mjs && node tests/sea-relay.mjs && node tests/sea-audit.mjs && node tests/sea-browser.mjs && node tests/sea-journey.mjs && node tests/sea-tab.mjs",
+    "build:exe": "node tools/build.mjs && node tools/exe.mjs",
+    "test:night": "node tests/night.mjs && node tests/host.mjs && node tests/night-browser.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
     "playwright-core": "1.66.1"
-  }
+  },
+  "dependencies": {
+    "@noble/hashes": "2.0.1"
+  },
+  "version": "0.1.0"
 }

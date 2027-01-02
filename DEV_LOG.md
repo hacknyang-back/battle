@@ -123,3 +123,51 @@ Windows와 Chrome 159에서 `npm.cmd test`를 다시 실행해 종료 코드 0�
 - 실제 모델은 NOT RUN, 학생 5명 관찰은 WAITING이에요. 실제 휴대폰과 운영체제 클립보드 실측도 남았어요.
 
 사용자가 이번에만 아레나 `battle`의 `main` 업로드를 승인했어요. [집에서 받는 방법](STATUS.md#집에서-이어서-개발하기)과 [다음 개발 순서](ROADMAP.md#집에서-시작할-순서)를 확인하세요. 마스터 원문은 별도 보관하고 빌드 파일과 설치 폴더는 새 PC에서 다시 만들어요.
+
+## 2026-12-31 · G01 군도 확장
+
+이번 작업은 사용자가 승인한 공통 05 이후 G01 로컬 확장이다. 973e052c에서 local/g01-archipelago를 만들고 Windows에서 원본을 다시 검증했다. 기존 막배섬 엔진, 저장 키, 전송 규약, 사진과 시험은 그대로 두고 새 메뉴로 들어가게 했다.
+
+|묶음|로컬 기록과 변경 파일|
+|---|---|
+|A · e7dece2|tools/verify-archipelago.mjs, docs/G01-archipelago.md. 두 세계의 공통 선택 검산|
+|B · b9aa69e|src/tide.mjs, archipelago.mjs, rescue.mjs, voyage.mjs, tests/archipelago.mjs, package.json과 잠금 파일. 지도, 심판, 저장과 재판정|
+|C · e838f58|src/page.html, viewer.mjs, tide.mjs, scenes.mjs, sea-chart.mjs, sea-ui.mjs, sea.css, tools/build.mjs, tests/sea-scenes.mjs. 시범과 플레이|
+|D · f02efe9|docs/arena-turn-2.md, examples/sea-participant.mjs, tests/sea-relay.mjs, 참가용 요청·응답 예시와 군도 화면|
+|E · 3dd82a7, 5abaafc|src/sea-bots.mjs, sea-analysis.mjs, tools/evaluate-archipelago.mjs, docs/G01-evaluation.md, G01-class.html, tests/sea-audit.mjs, sea-browser.mjs, sea-tab.mjs, evidence/G01-archipelago/. 비교 기준 동결, 검증, 회귀 통합|
+|F|STATUS.md, ROADMAP.md, DEV_LOG.md, 군도 규칙과 [검증 기록](evidence/G01-archipelago/verification.md). 깨끗한 로컬 복제본과 해시 대조|
+
+### 수정과 확인
+
+- 양방향 간선을 시작점이 왼쪽일 때만 찾던 시험을 고쳤다. 이동 중 폐쇄와 반대 방향 재개를 검사한다.
+- 첫 빌드에서 고지문을 완성 전 HTML 변수에 넣던 순서를 고쳤다. 기존 SVG 바다 배경과 군도 화면의 ID가 충돌해 빈 화면이 나와 진입 ID를 분리했다. Chrome에서 실제 진입과 지도 표시를 검사한다.
+- 확정된 경보를 지나간 예보에도 정찰 결과로 보이게 하던 문구를 고쳤다. 7시에 유효한 정찰 결과만 표시하는 시험을 추가했다.
+- 시야가 같은 두 경보의 접근성 트리, 수정 요청 횟수, 개인 파일 손상, 장기 중단 반복, 20개 미완료 저장 보호, 다른 창 변경 충돌, 저장 실패와 브라우저 복구를 확인했다.
+- 새 관찰지의 첫 인쇄가 두 장이어서 여백과 행 높이를 줄였다. 새 [A4 관찰지](docs/G01-class.html)의 PDF가 1쪽인지 Chrome 자동시험에서 확인한다.
+
+설계·검증 각 1,800판을 실행했다. 점수 차이와 반례, 관찰자가 실제로 이해했는지에 관한 한계는 검증 기록에 남겼다. 5명 관찰 WAITING. 실제 AI와 실물 휴대폰, 운영체제 클립보드는 NOT RUN. 공통 06, G02 제작, 유료 연결, 업로드, 병합, 배포는 진행하지 않았다.
+
+## 2026-12-31 · G01 추가 플레이 검증
+
+- 8a14fd7의 깨끗한 local/g01-archipelago에서 재개했다. 기존 05와 G01의 최초 증거를 보존했다.
+- 1a55f57에서 진주까지 실제 도착 시간 회귀를 추가하고 tide/2 지도·사건 위치, 독립 통행·탈출 검산과 새 비교 계획을 고정했다. 같은 조건 재도전과 분기는 저장된 생성기를 사용한다.
+- 4e8d69c에서 승선 완료 시각의 관찰과 혼합 버전 복구, 거절·분기 이력 검사를 수정했다. 새 6개 시험이 수정 전 실패하고 수정 후 통과했다.
+- 9b5f10f에서 실제 시간축 끌기, 분기 복귀, 개인 분기 파일 재개, 지도 확인 중 초안과 회전 후 안내를 수정했다. 작은 화면에서 보물·마감·영구 소실 표시를 추가했다.
+- c04ab30에서 두 번째 설계·검증 3,600판과 기상 제거 비교를 남겼다. [추가 검증](evidence/G01-archipelago/followup.md)에 독립 검산, 전체 회귀, 깨끗한 작업본 빌드와 3,600판 전수 복구 결과를 정리했다.
+- 실제 참여자 관찰 대기. G02 제작과 06 작업, 유료 호출, 시스템 변경, 원격 반영 및 배포는 하지 않았다.
+
+## 2027-01-01 · G02 냥이 경마 막판 질주
+
+- 원격과 로컬의 local/g01-archipelago가 e221640으로 일치했다. 기존 작업 트리는 깨끗했다. feature/g02-last-sprint를 분리하고 기존 npm.cmd test가 통과하는 것을 확인했다.
+- 9695013은 심판과 전 조합 대조, f4bc536은 개인 기록과 별도 참가 프로그램, 64939ca는 공개 전략과 사후 상한 비교다. 기존 tools/verify-sprint.mjs는 변경하지 않았다.
+- 82004ce에서 경기장과 플레이 화면을 연결했다. c4f6607에서 해설 명암비·눈금·작은 화면·탭 전환을 수정하고 702e413에서 100판 재생과 AI 교환을 확인했다. 실제 Chrome 시험을 통과한 뒤 d738e7d에서 경마를 활성화했다.
+- 기존 군도 회귀시험에서 배속 선택의 이름 충돌을 확인했다. 41227b1에서 경마 쪽 이름을 분리하고 종목 왕복 시험을 추가했다. 별도 깨끗한 작업본에서 오프라인 설치·빌드·경마 회귀를 재현했다.
+- [G02 검증과 측정치](evidence/G02/verification.md) · [규칙과 입력 계약](docs/G02-design.md). 관객 반응은 WAITING, 실제 모델과 실물 휴대폰은 NOT RUN이다. 공통 06과 G03, 금전·베팅, 유료 호출, main 병합, 릴리스와 배포는 진행하지 않았다.
+
+## 2027-01-03 · v0.1.0 끝없는 밤
+
+- 새 게임 셋(허풍 주사위, 끝없는 바다, 난장 경마), 중계 화면, 로컬 서버, `Arena.exe`, 자유 장비(`next`, `play`), 결과 카드와 링크를 만들었다. 옛 세 게임의 심판과 기록 형식은 바꾸지 않았다.
+- 발행 전에 진짜 AI로 재고 숫자를 조정했다. 바다 상자 두 번, 경마 몫 한 번. 마지막 숫자로 Sonnet 10판씩 다시 쟀다.
+- 진짜 Claude Code가 화면의 한 줄만 받고 한 판을 끝까지 뛰는 것을 확인했다. 허용한 명령은 `Arena.exe next`와 `play`뿐이었다.
+- 이용 문서를 다시 읽고, 공개판에서는 구독 프로그램을 대신 부르는 길을 껐다. 까닭은 [정한 것과 까닭](docs/DECISIONS.md)에 있다.
+- 결과와 못 해 본 것은 [v0.1.0 검증](docs/VERIFICATION-v01.md)에 있다.

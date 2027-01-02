@@ -1,0 +1,46 @@
+[
+  {
+    "id": "DEV2",
+    "n": 25,
+    "games": 900,
+    "moves": 15273,
+    "boarded": 270,
+    "missed": 630,
+    "empty": 26,
+    "maxBytes": 3392,
+    "maxRequest": 7899
+  },
+  {
+    "id": "DEV2",
+    "n": 50,
+    "games": 900,
+    "moves": 22374,
+    "boarded": 229,
+    "missed": 671,
+    "empty": 22,
+    "maxBytes": 5469,
+    "maxRequest": 12464
+  },
+  {
+    "id": "VAL2",
+    "n": 25,
+    "games": 900,
+    "moves": 15244,
+    "boarded": 250,
+    "missed": 650,
+    "empty": 36,
+    "maxBytes": 3385,
+    "maxRequest": 7714
+  },
+  {
+    "id": "VAL2",
+    "n": 50,
+    "games": 900,
+    "moves": 22099,
+    "boarded": 254,
+    "missed": 646,
+    "empty": 38,
+    "maxBytes": 5467,
+    "maxRequest": 12276
+  }
+]
