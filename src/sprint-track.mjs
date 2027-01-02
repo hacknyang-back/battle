@@ -6,7 +6,7 @@ export function lineup(cat){
 }
 const coats=['#d98242','#596278','#f6deb9','#984d35','#ebad63','#e6eaf1'];
 const silks=['#ffce46','#40d5c8','#fa796b','#89bdfa','#cc9aea','#a9df70'];
-function horse(i){
+export function horse(i){
   const legs=[[24,34,13,46,5,51],[46,33,55,45,65,42],[27,34,23,43,29,52],[49,34,47,45,44,52]];
   const leg=([x,y,k,l,a,b],j)=>'<path class="hoof h'+j+'" style="transform-origin:'+x+'px '+y+'px" d="M'+x+' '+y+' L'+k+' '+l+' '+a+' '+b+'" fill="none" stroke="'+(j<2?'#422b2b':'#6c3d2c')+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>';
   return '<svg aria-hidden="true" viewBox="0 0 78 57"><ellipse fill="#143a36" opacity=".25" cx="36" cy="52" rx="27" ry="3"/>'+

@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src SCRIPT_HASHES; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>보물섬 대탈출 · HackNyang Arena</title>
-<style>/*style*/</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; connect-src CONNECT; script-src SCRIPT_HASHES; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>해커냥이 아레나</title>
+<style>/*style*/
+body:not(.night)>arena-night{display:none}body.night>:not(arena-night){display:none!important}body.night{padding:0;margin:0}#toNight{position:fixed;right:12px;bottom:12px;z-index:40;background:#17364b;color:#fff;padding:0 16px;min-height:42px}</style>
 </head>
-<body>
+<body class="night">
+<arena-night></arena-night>
+<button id="toNight" type="button">새 아레나로</button>
 <header><div class="wrap">
   <div class="brand"><svg viewBox="0 0 46 44" aria-hidden="true"><path fill="#16354c" d="M4 21 5 4 Q6 1 10 4L19 10Q24 9 28 10L37 4Q41 2 41 7L42 21Q47 41 23 41Q0 41 4 21"/><path d="M14 21v4m18-4v4m-13 4q4 5 8 0" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><path fill="#ffb931" d="m23 0 2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>HackNyang <span>Arena</span></div>
   <div class="tools"><label><input type="checkbox" id="motion"> 모션 줄이기</label><button id="help">경기 규칙</button></div>

@@ -230,6 +230,76 @@
       "github_kind": "product",
       "face_source": "src/img/face/flow.webp",
       "face_status": "not_downloaded"
+    },
+    {
+      "id": "dot",
+      "name": "도트",
+      "code": "ATC",
+      "product": "AI 작업 센터",
+      "color": "#7f8fa6",
+      "product_url": "https://hacknyang-back.github.io/atc/",
+      "github_url": "https://github.com/hacknyang-back/HackNyang-Dot-Cat",
+      "github_kind": "product",
+      "face_source": "src/img/face/dot.webp",
+      "face_status": "not_downloaded"
+    },
+    {
+      "id": "arena",
+      "name": "아레나",
+      "code": "AAC",
+      "product": "AI 경기 센터",
+      "color": "#3d4663",
+      "product_url": "https://hacknyang-back.github.io/aac/",
+      "github_url": "https://github.com/hacknyang-back/Arena",
+      "github_kind": "product",
+      "face_source": "src/img/face/arena.webp",
+      "face_status": "not_downloaded"
+    },
+    {
+      "id": "finder",
+      "name": "파인더",
+      "code": "FFC",
+      "product": "파일 찾기 센터",
+      "color": "#a8673f",
+      "product_url": "https://hacknyang-back.github.io/ffc/",
+      "github_url": "https://github.com/hacknyang-back/HackNyang-Finder",
+      "github_kind": "product",
+      "face_source": "src/img/face/finder.webp",
+      "face_status": "not_downloaded"
+    },
+    {
+      "id": "changer",
+      "name": "체인저",
+      "code": "MCC",
+      "product": "미디어 변환 센터",
+      "color": "#e0607e",
+      "product_url": "https://hacknyang-back.github.io/mcc/",
+      "github_url": "https://github.com/hacknyang-back/HackNyang-Converter",
+      "github_kind": "product",
+      "face_source": "src/img/face/changer.webp",
+      "face_status": "not_downloaded"
+    },
+    {
+      "id": "boost",
+      "name": "부스트",
+      "code": "PBC",
+      "product": "PC 부스트 센터",
+      "color": "#c0392b",
+      "product_url": "https://hacknyang-back.github.io/pbc/",
+      "github_url": "https://github.com/hacknyang-back/HackNyang-Boost",
+      "github_kind": "product",
+      "face_source": "src/img/face/boost.webp",
+      "face_status": "not_downloaded"
     }
-  ]
+  ],
+  "added_2027_01_02": {
+    "commit": "3ca0f28e31912bd0635afaa50f74ef304a0124f1",
+    "cats": [
+      "dot",
+      "arena",
+      "finder",
+      "changer",
+      "boost"
+    ]
+  }
 }
