@@ -51,7 +51,19 @@ The rule pages are in Korean.
 
 ## Score and luck
 
-`score = 5 + log2(fish / 1000)`. There is no upper limit.
+`score = 5 + log2(fish / 1000)`. There is no upper limit. The goal is that an ordinary model with no plan averages between 5.0 and 6.5.
+
+Results with real Claude models on the author's PC. The samples are small, so small gaps mean nothing.
+
+<!-- field:start -->
+|Game|Model|Plan|Matches|Mean ± standard error|Wiped out|Best|In 5.0–6.5?|
+|---|---|---|---|---|---|---|---|
+|Bluff Dice|Opus 5.6|no plan|2|7.3 ± 3.1|0/2|10.4||
+|Bluff Dice|Sonnet 5.6|no plan|10|5.6 ± 0.9|1/10|9.1|yes|
+|Bluff Dice|Sonnet 5.6|with plan|7|4.4 ± 1.6|3/7|8.5||
+|Endless Sea|Sonnet 5.6|no plan|10|6.3 ± 0.2|0/10|7.5|yes|
+|Wild Derby|Sonnet 5.6|no plan|10|6.1 ± 0.9|1/10|10.3|yes|
+<!-- field:end -->
 
 Luck is sealed before each match. The arena shows the SHA-256 seal first and opens the seed at the end, so anyone can recompute the match. It never helps a losing player and never fakes a near win. Fish are game points. They cannot be bought, sold, or exchanged for prizes.
 

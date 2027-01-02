@@ -14,7 +14,7 @@ export const check=(ok,msg)=>{if(!ok)throw Error(msg)};
 export const seasons={
   'dice/s1':{game:'dice',prize:[300,170,100,60,30],grow:10},
   'sea/s1':{game:'sea',prize:null,grow:0},
-  'derby/s1':{game:'derby',prize:[300,180,120,80,60,40],grow:10}
+  'derby/s1':{game:'derby',prize:[320,200,140,100,75,50],grow:10}
 };
 // 망했을 때 굴리는 주사위. 이 수 이하가 나오면 전멸이다.
 export const danger=round=>Math.min(5,1+Math.floor((round-1)/2));
