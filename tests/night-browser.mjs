@@ -1,9 +1,9 @@
 // 처음 온 사람의 손길로 새 아레나를 끝까지 눌러 본다. 화면은 보이지 않는 창에서만 열린다.
 import {chromium} from 'playwright-core';
 import {spawn} from 'node:child_process';
-import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,existsSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,existsSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join,delimiter} from 'node:path';
+import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 import {botPlay} from './night.mjs';
@@ -85,27 +85,30 @@ try{
     await m.context().close();
   }
   await p.context().close();
-  // 7. 실행 파일: 가짜 claude를 이 PC의 것처럼 두고 한 판
+  // 7. 실행 파일: 빈 PC처럼 두고, 진짜 arena 명령으로 한 판
   if(existsSync('dist/app/Arena.exe')){
-    const bin=join(dir,'bin'),inner=join(bin,'node_modules/@anthropic-ai/claude-code');mkdirSync(inner,{recursive:true});writeFileSync(join(bin,'claude.cmd'),'@echo off');
-    writeFileSync(join(inner,'cli.js'),`let t='';process.stdin.on('data',d=>t+=d).on('end',()=>setTimeout(()=>{const l=(t.match(/행동: (.+)$/m)||[])[1]||'';const a=/GO 또는 STOP/.test(l)?'STOP':l.startsWith('LIAR')?'LIAR':'B1x1';console.log(JSON.stringify({is_error:false,structured_output:t.includes('복창')?{echo:'사리다가 친다'}:{action:a,think:'해 보자',talk:'',memo:''},modelUsage:{'claude-test-1':{}}}))},300))`);
-    const env={...process.env,ARENA_HOME:join(dir,'home')};for(const k of Object.keys(env))if(/^path$/i.test(k))delete env[k];
-    env.PATH=[bin,join(process.execPath,'..'),process.env.SystemRoot+'\\System32'].join(delimiter);
-    const app=spawn('dist/app/Arena.exe',['--no-open'],{env,stdio:['ignore','pipe','pipe'],windowsHide:true});
+    const exe=resolve('dist/app/Arena.exe'),env={...process.env,ARENA_HOME:join(dir,'home')};for(const k of Object.keys(env))if(/^path$/i.test(k))delete env[k];env.PATH=process.env.SystemRoot+'\\System32';
+    const arena=(...a)=>new Promise(ok=>{const c=spawn(exe,a,{env,windowsHide:true});let t='';c.stdout.setEncoding('utf8').on('data',d=>t+=d);c.on('close',code=>ok({t,code}))});
+    assert.equal((await arena('next')).code,1);
+    const app=spawn(exe,['--no-open'],{env,stdio:['ignore','pipe','pipe'],windowsHide:true});
     const url=await new Promise((ok,no)=>{app.stdout.on('data',d=>ok(String(d).trim()));setTimeout(()=>no(Error('안 켜짐')),15000)});
-    const e=await open(url);assert.equal(await e.evaluate(()=>location.hash),'','열쇠를 주소에서 지운다');
+    const e=await open(url),night=e.locator('arena-night');assert.equal(await e.evaluate(()=>location.hash),'','열쇠를 주소에서 지운다');
     let clicks=0;const tap=async l=>{clicks++;await l.click()};
-    await tap(e.locator('arena-night').getByRole('button',{name:/내 AI 출전/}));await tap(e.locator('arena-night').getByRole('button',{name:/허풍 주사위/}));
-    await e.locator('arena-night').getByText('오늘 200번 남음').waitFor();await tap(e.locator('arena-night').getByRole('button',{name:'쫄보'}));await tap(e.locator('arena-night').getByRole('button',{name:'출전!'}));
-    await e.locator('arena-night').getByText('사리다가 친다').waitFor({timeout:20000});
+    await tap(night.getByRole('button',{name:/내 AI 출전/}));await tap(night.getByRole('button',{name:/허풍 주사위/}));await tap(night.getByRole('button',{name:'쫄보'}));await tap(night.getByRole('button',{name:'출전!'}));
+    await night.getByText('내 AI 창에 이 한 줄을').waitFor();assert.match(await night.locator('.invite code').textContent(),/Arena\.exe" next/);
+    let r=await arena('next');assert.match(r.t,/감독의 작전/);await night.getByText('내 AI 창에 이 한 줄을').waitFor({state:'detached'});
+    assert.equal((await arena('play','FLY')).code,2);
+    for(let i=0;i<99&&!r.t.includes('경기 끝');i++){const l=r.t.match(/행동: (.+)$/m)[1];r=await arena('play',/GO 또는 STOP/.test(l)?'STOP':l.startsWith('LIAR')?'LIAR':'B1x1','해 보자 "따옴표" & calc','')}
+    assert.match(r.t,/경기 끝/);
     await e.waitForFunction(()=>{const a=document.querySelector('arena-night');a.show?.show(1e9,true);a.show?.wake();return a.screen==='result'},null,{timeout:60000,polling:200});
-    assert.match(await e.locator('.finale').textContent(),/claude-test-1 \(아레나가 직접 부름\)/);
-    assert.equal(JSON.parse(readFileSync(join(dir,'home/records.json'))).length,1);
+    assert.match(await e.locator('.finale').textContent(),/본인이 적음, 자유 장비/);assert.equal(JSON.parse(readFileSync(join(dir,'home/records.json'))).length,1);
+    assert.ok(!readFileSync(join(dir,'home/live.json'),'utf8').includes(new URL(url).hash.slice(3)),'쪽지에는 선수 열쇠만');
     // 멈추기와 묶음: 그만두면 남은 판은 0점
-    await e.evaluate(()=>document.querySelector('arena-night').setup('dice'));await e.locator('arena-night').getByLabel(/10판 묶음/).check();await e.locator('arena-night').getByRole('button',{name:'출전!'}).click();await e.locator('arena-night').getByRole('button',{name:'멈추기'}).click();
-    await e.locator('arena-night').getByText('멈췄어요').waitFor();await e.evaluate(()=>document.querySelector('arena-night').boards());await e.locator('arena-night').getByText('0.0 ± 0.0').waitFor();
+    await e.evaluate(()=>document.querySelector('arena-night').setup('dice'));await night.getByLabel(/10판 묶음/).check();await night.getByRole('button',{name:'출전!'}).click();await night.getByRole('button',{name:'멈추기'}).click();
+    await night.getByText('멈췄어요').waitFor();await e.evaluate(()=>document.querySelector('arena-night').boards());await night.getByText('0.0 ± 0.0').waitFor();
     await e.reload();await e.waitForFunction(()=>document.querySelector('arena-night')?.ready);assert.ok(await e.evaluate(()=>document.querySelector('arena-night').store.rows.length)>=2,'다시 열어도 기록이 남는다');
     const gone=new Promise(r=>app.on('exit',r));const t0=Date.now();await e.context().close();await Promise.race([gone,new Promise((_,no)=>setTimeout(()=>no(Error('창을 닫아도 안 꺼짐')),25000).unref())]);
+    assert.ok(!existsSync(join(dir,'home/live.json')));
     console.log('실행 파일 PASS | 첫 출전까지 누른 횟수',clicks,'| 창 닫고 꺼지기까지',Math.round((Date.now()-t0)/1000)+'초');
   }
   assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);

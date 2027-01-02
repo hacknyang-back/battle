@@ -2,12 +2,13 @@
 import * as night from '../night/night.mjs';
 import {system,question,answer,clip,limits} from '../night/ask.mjs';
 
-export async function playMatch({season,seed,tactic='',call,budget,signal,shout=()=>'',onTurn=()=>{},maxCalls=90}){
+export async function playMatch({season,seed,tactic='',call,budget,signal,shout=()=>'',onTurn=()=>{},onAsk=()=>{},maxCalls=90}){
   const s=night.begin({season,seed}),game=night.seasons[season].game,turns=[];
   let memo='',calls=0,model=null,stopped=null;
   const sys=system(game);
   while(s.phase!=='over'){
     const v=night.view(s),said=shout(),prompt=question(game,v,{tactic,memo,shout:said});
+    onAsk(v.legal);
     let got=null,frozen=null;const t0=Date.now();
     for(let k=0;k<2&&!got;k++){
       if(calls>=maxCalls||!budget()){stopped='budget';break}

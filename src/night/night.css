@@ -138,6 +138,7 @@ p.gold,em.gold{color:#ffe08a;border:2px solid #ffd166;border-radius:8px;padding:
 .caption{font-size:18px;font-weight:800;min-height:2.6em;margin:12px 4px 4px;text-align:center}
 .player{display:flex;gap:8px;align-items:center}.player input{flex:1;min-width:60px}.player select{width:auto}
 .line.end{justify-content:center}
+.invite{background:var(--lamp);color:#14182b;border:4px solid #14182b;border-radius:8px;padding:18px;margin-bottom:14px}.invite code{display:block;background:#fff;border:3px solid #14182b;border-radius:8px;padding:12px;margin-bottom:12px;font-family:inherit;font-weight:700;overflow-wrap:anywhere}.invite .hint{color:#14182b;margin-top:10px}.invite button{background:#fff}
 .livebar{display:flex;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.livebar b{font-size:20px}.livebar .stop{margin-left:auto}.status{font-weight:700}.echo:not(:empty){background:var(--panel);border:3px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:12px}
 /* 손잡이 */
 .hands,.handoff{margin-top:14px;background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:16px}

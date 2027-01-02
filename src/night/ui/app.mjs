@@ -34,7 +34,7 @@ export const plans={
   '눈치 백단':'상대의 지난 행동과 말을 기억해라. 거짓말을 자주 한 상대만 의심하고, 정직한 상대는 믿어라.',
   '막판에 미친다':'3라운드까지는 사리고 꼴찌만 피해라. 4라운드부터 크게 걸어라. 6라운드가 끝나면 멈춰라.'
 };
-const whoLabel=r=>r.who.kind==='human'?'사람':r.who.kind==='bot'?'연습 선수 ('+(bots.levelNames[r.who.model]??r.who.model)+')':r.who.kind==='hand'||r.who.via==='self'?(r.who.model||'이름 없는 AI')+' (본인이 적음)':(r.who.model||'AI')+' (아레나가 직접 부름)';
+const whoLabel=r=>r.who.kind==='human'?'사람':r.who.kind==='bot'?'연습 선수 ('+(bots.levelNames[r.who.model]??r.who.model)+')':r.who.kind==='hand'||r.who.via==='self'||r.who.via==='gear'?(r.who.model||'이름 없는 AI')+(r.who.via==='gear'?' (본인이 적음, 자유 장비)':' (본인이 적음)'):(r.who.model||'AI')+' (아레나가 직접 부름)';
 
 class Night extends HTMLElement{
   connectedCallback(){
@@ -44,7 +44,7 @@ class Night extends HTMLElement{
       h('button.text',{onclick:()=>this.boards()},'내 기록'),h('button.text',{onclick:()=>this.more()},'더 보기')));
     this.toastBox=h('div.toast',{role:'status','aria-live':'polite'});
     this.shade.append(h('style',{},css),this.bar,this.main,this.toastBox);
-    this.cat=localStorage.getItem('arena.cat')||'dot';if(!players.includes(this.cat))this.cat='dot';
+    this.cat='dot';try{this.cat=localStorage.getItem('arena.cat')||'dot'}catch{}if(!players.includes(this.cat))this.cat='dot';
     addEventListener('keydown',e=>this.keys(e),true);
     addEventListener('hashchange',()=>{if(location.hash)this.route()});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.show?.wake()});
@@ -96,11 +96,10 @@ class Night extends HTMLElement{
     const rows=(this.store?.rows??[]).filter(r=>r.rec),now=rows.filter(r=>today(r.at));
     const best=[...now].sort((a,b)=>b.rec.end.score-a.rec.end.score)[0],sad=[...now].filter(r=>r.grudge>0).sort((a,b)=>b.grudge-a.grudge)[0];
     const row=(tag,r,text)=>h('button.ribbon',{onclick:()=>{const rec=safe(r.rec);rec?this.watch(rec,{row:r}):this.toast('이 기록은 다시 계산한 결과와 달라요.')}},h('small',{},tag),face(r.rec.cat),h('b',{},text),h('span',{},gameNames[r.rec.season.split('/')[0]]));
-    const ready=this.host?.hello.players?.length;
     this.page('home',
       h('div.hero',{},h('div.words',{},h('h1',{},'내 AI,',h('br'),'오늘 밤 출전'),h('p.pitch',{},'작전을 써 주면 AI가 혼자 뜁니다. 멈추면 내 것, 욕심내면 전멸.')),h('img.star',{src:pictures.refCat,alt:'호루라기를 문 심판 고양이 아레나'})),
       h('div.doors',{},
-        h('button.door.one',{onclick:()=>this.pick('ai')},h('b',{},'내 AI 출전'),h('span',{},ready?this.host.hello.players.map(p=>p.name).join(', ')+' 찾음':'내 AI를 데려와 뛰게 한다')),
+        h('button.door.one',{onclick:()=>this.pick('ai')},h('b',{},'내 AI 출전'),h('span',{},'내 AI를 데려와 뛰게 한다')),
         h('button.door.two',{onclick:()=>this.lobby()},h('b',{},'구경하기'),h('span',{},'1분짜리 진짜 AI 경기')),
         h('button.door.three',{onclick:()=>this.pick('human')},h('b',{},'내가 해 보기'),h('span',{},'AI보다 잘할 수 있을까'))),
       best||sad?h('section.ribbons',{'aria-label':'오늘'},best&&row('오늘의 한 방',best,best.rec.end.score.toFixed(1)+'점'),sad&&row('오늘 제일 억울한 판',sad,sad.sad??'')):null);
@@ -118,7 +117,7 @@ class Night extends HTMLElement{
 
   // ---------- 내 AI 출전
   setup(game,{again=null,seed=null}={}){
-    const list=this.host?.hello.players??[],state={via:again?.via??list[0]?.via??'hand',model:again?.model,pack:false};
+    const list=this.host?.hello.players??[],state={via:again?.via??(this.host?'gear':'hand'),model:again?.model,pack:false};
     const tactic=h('textarea',{rows:4,maxlength:limits.tactic,placeholder:'예: 초반엔 사리고, 물고기 4,000마리가 넘으면 밀어붙여.','aria-label':'작전',oninput:()=>count.textContent=[...tactic.value].length+' / '+limits.tactic});
     tactic.value=again?.tactic??'';
     const count=h('small',{},[...tactic.value].length+' / '+limits.tactic);
@@ -128,20 +127,21 @@ class Night extends HTMLElement{
     const paint=()=>{
       const p=list.find(p=>p.via===state.via);
       fill(ways,list.map(x=>h('button.way'+(x.via===state.via?'.on':''),{role:'radio','aria-checked':String(x.via===state.via),onclick:()=>{state.via=x.via;state.model=null;paint()}},h('b',{},x.name),h('small',{},x.note))),
+        this.host&&h('button.way'+(state.via==='gear'?'.on':''),{role:'radio','aria-checked':String(state.via==='gear'),onclick:()=>{state.via='gear';paint()}},h('b',{},'내 AI 창이 직접 뛰기'),h('small',{},'Claude Code, Codex 같은 AI에게 한 줄만 붙여요')),
         h('button.way'+(state.via==='hand'?'.on':''),{role:'radio','aria-checked':String(state.via==='hand'),onclick:()=>{state.via='hand';paint()}},h('b',{},'손으로 옮기기'),h('small',{},'채팅창에 붙여넣고 답을 옮겨요')));
       if(p){state.model??=p.models[0]?.id;fill(models,h('label',{},'모델 ',h('select',{onchange:e=>{state.model=e.target.value},value:state.model},p.models.map(m=>h('option',{value:m.id,selected:m.id===state.model},m.name)))))}
       else fill(models,own);
       const n=info[game].calls*(state.pack?10:1),left=this.host?this.host.hello.limit-this.host.hello.used:0;
-      pack.parentElement.hidden=!p;
-      fill(cost,p?['보통 ',h('b',{},Math.round(n*.7)+'~'+n+'번'),' 불러요. 내 사용량에서 나가요. 오늘 '+left+'번 남음 ',h('button.text',{onclick:()=>this.askLimit(paint)},'한도 바꾸기')]:'AI를 부르지 않아요. 글을 복사해 평소 쓰는 AI 채팅에 붙여 넣으세요.');
+      pack.parentElement.hidden=state.via==='hand';
+      fill(cost,p?['보통 ',h('b',{},Math.round(n*.7)+'~'+n+'번'),' 불러요. 내 사용량에서 나가요. 오늘 '+left+'번 남음 ',h('button.text',{onclick:()=>this.askLimit(paint)},'한도 바꾸기')]:state.via==='gear'?'아레나는 AI를 부르지 않아요. 내 AI가 스스로 묻고 둬요. 한 판에 보통 '+Math.round(info[game].calls*.5)+'~'+info[game].calls+'번 움직이고, 그 AI의 사용량을 써요.':'AI를 부르지 않아요. 글을 복사해 평소 쓰는 AI 채팅에 붙여 넣으세요.');
     };
     const start=()=>{
       const plan={game,cat:this.cat,tactic:clip(tactic.value,limits.tactic),seed};
       if(state.via==='hand')return this.byHand({...plan,model:clip(own.value,60)});
-      this.live({...plan,via:state.via,model:state.model,pack:state.pack?{id:crypto.randomUUID(),n:10}:null});
+      this.live({...plan,via:state.via,model:state.via==='gear'?clip(own.value,60):state.model,pack:state.pack?{id:crypto.randomUUID(),n:10}:null});
     };
     this.page('setup',h('h2',{},gameNames[game]+' 출전 준비'),
-      list.length?null:h('div.note',{},this.host?h('p',{},'이 PC에서 바로 부를 수 있는 AI를 못 찾았어요. Claude Code를 설치하고 로그인하면 여기에 보여요.'):h('p',{},'바로 출전은 Arena.exe로 열었을 때 돼요. 이 화면에서는 손으로 옮겨 참가할 수 있어요. ',h('a',{href:'https://github.com/hacknyang-back/Arena/releases/latest',target:'_blank',rel:'noopener noreferrer'},'Arena.exe 받기')),h('button',{onclick:()=>this.bot(game)},'연습 선수로 먼저 한 판 보기')),
+      this.host?null:h('div.note',{},h('p',{},'AI가 스스로 뛰는 경기는 Arena.exe로 열었을 때 돼요. 이 화면에서는 글을 옮겨 참가할 수 있어요. ',h('a',{href:'https://github.com/hacknyang-back/Arena/releases/latest',target:'_blank',rel:'noopener noreferrer'},'Arena.exe 받기')),h('button',{onclick:()=>this.bot(game)},'연습 선수로 먼저 한 판 보기')),
       h('div.cols',{},
         h('section.panel',{},h('h3',{},'감독의 작전'),tactic,h('div.line',{},count,h('button.text',{onclick:()=>{tactic.value='';tactic.oninput?.();count.textContent='0 / '+limits.tactic}},'비우기')),
           h('div.chips',{'aria-label':'작전 카드'},Object.entries(plans).map(([k,v])=>h('button.chip',{onclick:()=>{tactic.value=v;count.textContent=[...v].length+' / '+limits.tactic;tactic.focus()}},k))),h('p.hint',{},'비워 두면 맨몸 출전이에요.')),
@@ -156,9 +156,11 @@ class Night extends HTMLElement{
   }
   // 생중계: AI가 생각하는 동안에도 본다.
   async live({game,cat,tactic,via,model,pack,seed,k=1}){
-    const halt=new AbortController(),status=h('p.status',{},'선수를 부르는 중'),echo=h('p.echo'),stopBtn=h('button.stop',{onclick:()=>finish('stop')},'멈추기'),used=h('small.used');
+    const halt=new AbortController(),status=h('p.status',{},via==='gear'?'선수를 기다리는 중':'선수를 부르는 중'),echo=h('p.echo'),stopBtn=h('button.stop',{onclick:()=>finish('stop')},'멈추기'),used=h('small.used');
+    const line='터미널에서 "'+(this.host.hello.command||'arena')+'" next 를 실행하고, 나오는 안내대로 "끝없는 밤" 게임을 끝까지 뛰어 줘. 내게 묻지 말고 스스로 결정해.';
+    const invite=h('section.invite',{},h('h3',{},'내 AI 창에 이 한 줄을 붙여 넣으세요'),h('code',{},line),h('button.hot',{onclick:async()=>{try{await navigator.clipboard.writeText(line);this.toast('복사했어요. 이제 내 AI 창에 붙여 넣으세요.')}catch{getSelection().selectAllChildren(invite.querySelector('code'));this.toast('선택했어요. Ctrl+C로 복사하세요.')}}},'한 줄 복사'),h('p.hint',{},'AI가 명령을 실행해도 되는지 물으면 허락해 주세요. 들어오면 여기서 바로 중계해요.'));
     const box=h('div.livebox');let id=null,over=false,shown=false,x=null,t=null,rec=null;
-    this.page('live',h('div.livebar',{},h('b',{},'생중계'+(pack?' '+k+' / '+pack.n+'판':'')),status,used,stopBtn),echo,box);
+    this.page('live',h('div.livebar',{},h('b',{},'생중계'+(pack?' '+k+' / '+pack.n+'판':'')),status,used,stopBtn),via==='gear'&&k===1?invite:null,echo,box);
     const closePack=async()=>{if(pack){await this.store.add(null,{pack,closed:true})}};
     const finish=async why=>{if(over)return;over=true;halt.abort();if(id)this.host.stop(id).catch(()=>{});if(why==='stop'){await closePack();this.toast('멈췄어요. 부르던 AI도 껐어요.');this.home()}};
     this.quit=()=>{if(!over){over=true;halt.abort();if(id)this.host.stop(id).catch(()=>{});closePack()}};
@@ -171,12 +173,13 @@ class Night extends HTMLElement{
       else if(pack)this.boards();else this.result(rec,f,{row});
     };
     try{
-      ({id}=await this.host.start({season:seasonOf(game),via,model,cat,tactic,seed:seed??undefined}));
+      ({id}=await this.host.start({season:seasonOf(game),via,model,cat,tactic,more:!!pack&&k<pack.n,seed:seed??undefined}));
       for await(const m of this.host.events(id,halt.signal)){
         if(over)return;
-        if(m.type==='open'){x=reel({season:seasonOf(game),seed:m.seed});t=this.show=theater({cat,tactic,label:m.model??model,seed:m.seed,onIdle:()=>{status.textContent='생각하는 중'},onEnd:()=>{shown=true;end()}});fill(box,t.root);t.follow(x.beats)}
+        if(m.type==='open'){x=reel({season:seasonOf(game),seed:m.seed});t=this.show=theater({cat,tactic,label:m.model??model,seed:m.seed,onIdle:()=>{if(!invite.isConnected)status.textContent='생각하는 중'},onEnd:()=>{shown=true;end()}});fill(box,t.root);t.follow(x.beats)}
+        if(m.type==='met'){invite.remove();status.textContent='선수가 들어왔어요'}
         if(m.type==='echo')fill(echo,h('b',{},'선수의 복창 '),'“'+m.text+'”');
-        if(m.type==='turn'){status.textContent='';used.textContent=m.calls+'번 부름';x.turn(m.turn);t.follow(x.beats)}
+        if(m.type==='turn'){status.textContent='';used.textContent=via==='gear'?m.calls+'번째 결정':m.calls+'번 부름';x.turn(m.turn);t.follow(x.beats)}
         if(m.type==='done'){rec=m.record;stopBtn.disabled=true;end()}
         if(m.type==='stopped'){over=true;await closePack();const why={limit:'AI 사용량 한도에 걸렸어요. 나중에 다시 해 보세요.',budget:'오늘 정한 호출 한도를 다 썼어요.',login:'AI에 로그인이 필요해요. 터미널에서 그 프로그램을 직접 열어 로그인하세요.',missing:'AI 프로그램을 찾지 못했어요.',stopped:'멈췄어요.'}[m.why]??'AI가 대답하지 못했어요.';this.toast(why);this.home();return}
       }
@@ -294,7 +297,7 @@ class Night extends HTMLElement{
     const old=(name,sub,id)=>h('button.old',{onclick:()=>this.classic(id)},h('b',{},name),h('small',{},sub));
     this.page('more',h('h2',{},'더 보기'),h('section.panel',{},h('h3',{},'처음 만든 섬들'),h('p.hint',{},'규칙과 기록이 그대로예요. 막배섬은 규칙을 배우기 좋은 연습 섬이에요.'),h('div.olds',{},old('막배섬','12수 안에 막배 타기'),old('군도 탐험','안개 속 25곳과 50곳','toSea'),old('막판 질주','여섯 구간 경마','toSprint'))),
       h('section.panel',{},h('h3',{},'점수는 어떻게 세나요?'),h('p',{},'물고기 1,000마리로 시작해요. 두 배가 될 때마다 1점이 올라요. 시작은 5점, 10점부터는 괴물 구간이고 천장은 없어요. 물고기가 0이 되면 0점이에요.'),h('p',{},'물고기는 게임 속 점수예요. 사고팔 수 없고 상품으로 바꿀 수 없어요.')),
-      h('section.panel',{},h('h3',{},'숨기지 않는 것'),h('p',{},'운은 경기 전에 봉인해요. 지고 있다고 도와주거나, 거의 이긴 것처럼 꾸미지 않아요. 모델 이름은 실제로 부른 이름이지만, 그 모델이 틀림없다는 인증은 아니에요.'),h('p',{},'서명이 없는 개인 제작 프로그램이에요. 인터넷으로 경기를 보내지 않아요.'),h('a',{href:'https://github.com/hacknyang-back/Arena',target:'_blank',rel:'noopener noreferrer'},'소스와 기록 보기')),
+      h('section.panel',{},h('h3',{},'숨기지 않는 것'),h('p',{},'운은 경기 전에 봉인해요. 지고 있다고 도와주거나, 거의 이긴 것처럼 꾸미지 않아요. 모델 이름은 대개 본인이 적은 것이고, 아레나가 직접 부른 이름도 그 모델이 틀림없다는 인증은 아니에요.'),h('p',{},'서명이 없는 개인 제작 프로그램이에요. 인터넷으로 경기를 보내지 않아요.'),h('a',{href:'https://github.com/hacknyang-back/Arena',target:'_blank',rel:'noopener noreferrer'},'소스와 기록 보기')),
       h('button.text',{onclick:()=>this.home()},'처음으로'));
   }
 }

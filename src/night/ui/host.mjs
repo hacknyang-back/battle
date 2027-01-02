@@ -2,8 +2,8 @@
 export async function connect(){
   if(location.protocol!=='http:'||location.hostname!=='127.0.0.1')return null;
   const m=/^#k=([\w-]{20,80})$/.exec(location.hash);
-  if(m){sessionStorage.setItem('arena.key',m[1]);history.replaceState(null,'',location.pathname)}
-  const key=sessionStorage.getItem('arena.key');
+  if(m){try{sessionStorage.setItem('arena.key',m[1])}catch{}history.replaceState(null,'',location.pathname)}
+  let key=m?.[1];try{key??=sessionStorage.getItem('arena.key')}catch{}
   if(!key)return null;
   const ask=async(path,body,method=body===undefined?'GET':'POST',signal)=>{
     const r=await fetch(path,{method,signal,cache:'no-store',headers:{'X-Arena-Key':key,...(body===undefined?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body)});

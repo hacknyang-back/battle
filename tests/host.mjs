@@ -51,6 +51,16 @@ assert.equal((await ask('/api/limit',{method:'POST',headers:K,body:{n:-1}})).cod
 mode='slow';const ids=[JSON.parse((await go()).text).id,JSON.parse((await go()).text).id];
 assert.equal((await go()).code,429,'동시에 둘까지');
 for(const id of ids){const t=events(id);await ask('/api/match/'+id+'/stop',{method:'POST',headers:K,body:{}});assert.equal((await t).at(-1).why,'stopped')}
+// 자유 장비: 선수 열쇠로는 선수의 문만 열린다
+const G={'X-Arena-Key':s.gearKey};
+assert.equal((await ask('/api/hello',{headers:G})).code,403);assert.equal((await ask('/gear/next',{headers:K})).code,403);assert.equal((await ask('/gear/next',{headers:{...G,Origin:'https://evil.example'}})).code,403);
+const before=box.today().used,g=JSON.parse((await go({via:'gear',model:'<b>내 AI</b>'})).text),stream=events(g.id);
+let q=JSON.parse((await ask('/gear/next',{headers:G})).text),said='';assert.match(q.text,/\[감독의 작전\] 사려라/);
+assert.equal(JSON.parse((await ask('/gear/play',{method:'POST',headers:G,body:{action:'FLY'}})).text).state,'again');
+for(let i=0;i<200&&q.state==='turn';i++){said+=q.text;const l=q.text.match(/행동: (.+)$/m)[1];q=JSON.parse((await ask('/gear/play',{method:'POST',headers:G,body:{action:/GO 또는 STOP/.test(l)?'STOP':l.startsWith('LIAR')?'LIAR':'B1x1',think:'흠'}})).text)}
+assert.equal(q.state,'over');assert.match(q.text,/경기 끝/);
+ev=await stream;const gr=ev.at(-1).record;read(gr);assert.deepEqual([gr.who.via,gr.who.gear,gr.who.model],['gear','free','<b>내 AI</b>']);
+assert.ok(!said.includes(ev[0].seed)&&!said.includes(ev[0].seal));assert.equal(box.today().used,before,'자유 장비는 아레나의 호출 수에 들지 않는다');
 // 진짜 자식 프로세스: 손자까지 꺼진다
 const halt=new AbortController(),p=run({file:process.execPath,args:['-e','const c=require("child_process").spawn(process.execPath,["-e","setInterval(()=>{},1e3)"],{stdio:"ignore"});require("fs").writeFileSync(process.argv[1],String(c.pid));setInterval(()=>{},1e3)',join(dir,'pid')],input:'',cwd:dir,timeout:60000,signal:halt.signal});
 let pid=0;for(let i=0;i<100&&!pid;i++){await new Promise(r=>setTimeout(r,50));try{pid=+readFileSync(join(dir,'pid'),'utf8')}catch{}}

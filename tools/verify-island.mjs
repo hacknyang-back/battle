@@ -205,11 +205,13 @@ function checkRoster() {
     'cube 큐브 KAC', 'maestro 마에스트로 DBOC', 'aegis 이지스 FAC', 'scout 스카우트 KSC',
     'sentinel 센티넬 SOC', 'prism 프리즘 SAC', 'loupe 루페 DFC', 'trace 트레이스 MFC',
     'rescue 레스큐 FRC', 'noah 노아 DRC', 'atlas 아틀라스 ITOC', 'access 액세스 TAC',
-    'vault 볼트 PVC', 'snap 스냅 SCC', 'flow 플로우 WFC'
+    'vault 볼트 PVC', 'snap 스냅 SCC', 'flow 플로우 WFC',
+    // 2027-01-02에 더한 공식 다섯
+    'dot 도트 ATC', 'arena 아레나 AAC', 'finder 파인더 FFC', 'changer 체인저 MCC', 'boost 부스트 PBC'
   ];
   assert.deepEqual(cats.map(x => [x.id,x.name,x.code].join(' ')), expected);
   for (const field of ['id','code','name','product_url','github_url','color']) {
-    assert.equal(new Set(cats.map(x => x[field])).size, 19, field);
+    assert.equal(new Set(cats.map(x => x[field])).size, 24, field);
   }
   assert.equal(roster.blob, '7d3edabaa131fa4b15b289b6e48cb26b9cbe0bed');
   const design = readFileSync(new URL('../docs/01-design.md', import.meta.url), 'utf8');
@@ -226,7 +228,9 @@ function checkRoster() {
     const label = github_kind === 'owner' ? '공식 계정' : '저장소';
     assert(design.includes(`| ${name} | ${code} | [${product}](${product_url}) | [${label}](${github_url}) |`), id);
   }
-  print(`\nV01 PASS | 공식 명단 ${cats.length} | 별명·능력치 필드 없음 | 얼굴 미수집 ${cats.length} | 제품 소개 ${cats.length}, 저장소 ${cats.filter(c => c.github_kind === 'product').length}, 공식 계정 1 (문서와 대조, 오프라인)`);
+  // evidence/01은 2026-12-31의 증거다. 검사는 24마리 모두 하고, 그 줄은 처음 19마리로 그대로 둔다.
+  const first = cats.slice(0, 19);
+  print(`\nV01 PASS | 공식 명단 ${first.length} | 별명·능력치 필드 없음 | 얼굴 미수집 ${first.length} | 제품 소개 ${first.length}, 저장소 ${first.filter(c => c.github_kind === 'product').length}, 공식 계정 1 (문서와 대조, 오프라인)`);
 }
 
 function summarize(size, totals) {

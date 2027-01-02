@@ -227,3 +227,8 @@ rules와 engine은 시각·네트워크·화면·제공자·임의 난수에 의
 | 볼트 | PVC | [비밀번호 금고 센터](https://hacknyang-back.github.io/pvc/) | [저장소](https://github.com/hacknyang-back/Password-Vault-Center-PVC) |
 | 스냅 | SCC | [화면 캡처 센터](https://hacknyang-back.github.io/scc/) | [저장소](https://github.com/hacknyang-back/SCC) |
 | 플로우 | WFC | [업무 흐름도 센터](https://hacknyang-back.github.io/wfc/) | [저장소](https://github.com/hacknyang-back/Workflow-Center) |
+| 도트 | ATC | [AI 작업 센터](https://hacknyang-back.github.io/atc/) | [저장소](https://github.com/hacknyang-back/HackNyang-Dot-Cat) |
+| 아레나 | AAC | [AI 경기 센터](https://hacknyang-back.github.io/aac/) | [저장소](https://github.com/hacknyang-back/Arena) |
+| 파인더 | FFC | [파일 찾기 센터](https://hacknyang-back.github.io/ffc/) | [저장소](https://github.com/hacknyang-back/HackNyang-Finder) |
+| 체인저 | MCC | [미디어 변환 센터](https://hacknyang-back.github.io/mcc/) | [저장소](https://github.com/hacknyang-back/HackNyang-Converter) |
+| 부스트 | PBC | [PC 부스트 센터](https://hacknyang-back.github.io/pbc/) | [저장소](https://github.com/hacknyang-back/HackNyang-Boost) |
