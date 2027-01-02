@@ -4,7 +4,7 @@ import {roll,chance,mix} from './luck.mjs';
 export const id='endless-sea/1';
 export const title='끝없는 바다';
 export const names={S:'부두',A:'조개섬',B:'등대섬',C:'솔방울섬',D:'해적굴',E:'왕관섬',F:'안개섬',H:'배'};
-export const boxes={net:{name:'그물',gain:12,dud:0},shiny:{name:'반짝 상자',gain:50,dud:40},black:{name:'검은 상자',gain:130,dud:55}};
+export const boxes={net:{name:'그물',gain:10,dud:0},shiny:{name:'반짝 상자',gain:45,dud:40},black:{name:'검은 상자',gain:120,dud:55}};
 // 깊은 밤일수록 상자가 후하다. 바람도 세진다.
 export const rich=(kind,round)=>boxes[kind].gain+Math.floor(boxes[kind].gain*(round-1)/10);
 const fixed=['SA','SB','SC','AB','BC','AD','BE','CF','DE','EF','DH','EH','FH'],extra=['AE','BD','BF','CE'];

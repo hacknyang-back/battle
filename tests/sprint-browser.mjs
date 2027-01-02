@@ -8,7 +8,7 @@ import {start} from '../src/voyage.mjs';
 import {watch} from '../src/sprint-watch.mjs';
 import {R01} from '../src/sprint.mjs';
 
-const folder='dist/regression/',url=pathToFileURL('dist/Arena.html').href;
+const folder='dist/regression/',url=pathToFileURL('dist/Arena.html').href+'#classic';
 mkdirSync(folder,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true});
 const ctx=await browser.newContext({viewport:{width:1366,height:768},hasTouch:true,acceptDownloads:true,reducedMotion:'no-preference'});

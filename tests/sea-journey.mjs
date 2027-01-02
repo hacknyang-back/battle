@@ -7,7 +7,7 @@ import {mkdirSync,readFileSync} from 'node:fs';
 import {start,apply,branch,storageKey} from '../src/voyage.mjs';
 import {demo} from '../src/scenes.mjs';
 
-const b=await chromium.launch({channel:'chrome',headless:true}),url=pathToFileURL('dist/Arena.html').href;
+const b=await chromium.launch({channel:'chrome',headless:true}),url=pathToFileURL('dist/Arena.html').href+'#classic';
 mkdirSync('dist/regression',{recursive:true});
 let p,errors;
 const click=id=>p.locator('#'+id).click();

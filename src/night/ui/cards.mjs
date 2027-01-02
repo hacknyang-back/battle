@@ -5,7 +5,9 @@ import {big} from './dom.mjs';
 import {verdict} from '../words.mjs';
 import {markOf} from '../score.mjs';
 export const shapes={tall:[1080,1350],wide:[1200,630]};
-export const kinds={brag:'자랑',grudge:'억울'};
+export const kinds={brag:'자랑',grudge:'억울',tactic:'작전 성공'};
+// 작전 성공은 작전을 쓰고 시작보다 높이 끝났을 때만 고를 수 있다.
+export const fits=(rec,f)=>Object.keys(kinds).filter(k=>k!=='tactic'||rec.tactic&&f.end.score>5);
 const ink='#12172b',cream='#fff3d9';
 const skins={brag:{bg:['#ffb52e','#ff7a3d'],tag:'오늘의 자랑',accent:'#12172b'},grudge:{bg:['#3b4a8c','#161d40'],tag:'오늘 제일 억울한 판',accent:'#ff6a4d'},tactic:{bg:['#2fbf9b','#0f6f78'],tag:'작전 성공',accent:'#12172b'}};
 const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
@@ -53,8 +55,15 @@ export async function card(rec,f,{kind='brag',shape='tall',tactic=true}={}){
   for(const l of wrap(x,sentence,width-ip*2,2)){x.fillText(l,left+ip,y);y+=tall?68:47}
   const say=tactic&&rec.tactic?'작전: '+rec.tactic:!rec.tactic&&rec.who.kind==='ai'?'작전 없이 맨몸 출전':'';
   if(say){font(tall?32:23,700);x.fillStyle='#4a4f66';y+=tall?6:2;for(const l of wrap(x,say,width-ip*2,tall?2:1)){x.fillText(l,left+ip,y);y+=tall?44:32}}
+  // 남은 자리에 점수가 지나온 길을 그린다
+  const bottom=tall?cy+R+70+470:H-P-44,room=bottom-y-(tall?30:20);
+  if(room>60){
+    const s=f.beats.map(b=>b.scene.score),top=Math.max(8,...s),a=y-(tall?34:22),h=room,w=width-ip*2,at=(v,i)=>[left+ip+i/Math.max(1,s.length-1)*w,a+h-v/top*h];
+    x.strokeStyle='#b9a98a';x.lineWidth=3;x.setLineDash([10,12]);x.beginPath();x.moveTo(...at(5,0));x.lineTo(...at(5,s.length-1));x.stroke();x.setLineDash([]);
+    x.strokeStyle=kind==='grudge'?'#e8452c':'#0b7a68';x.lineWidth=tall?12:9;x.lineJoin='round';x.lineCap='round';x.beginPath();s.forEach((v,i)=>i?x.lineTo(...at(v,i)):x.moveTo(...at(v,i)));x.stroke();
+  }
   // 아래줄
-  font(tall?34:25);x.fillStyle=cream;const who=nameOf(rec.cat)+(rec.who.kind==='human'?' · 사람이 직접':rec.who.model?' · '+rec.who.model+(rec.who.via==='self'||rec.who.kind==='hand'?' (본인이 적음)':''):'');
+  font(tall?34:25);x.fillStyle=cream;const who=nameOf(rec.cat)+(rec.who.kind==='human'?', 사람이 직접':rec.who.kind==='bot'?', 연습 선수':rec.who.model?', '+rec.who.model+(rec.who.via==='self'||rec.who.kind==='hand'?' (본인이 적음)':''):'');
   x.fillText(wrap(x,who,W*.62,1)[0]??'',P,H-(tall?64:34));
   x.textAlign='right';x.fillText('해커냥이 아레나',W-P,H-(tall?64:34));
   return c;

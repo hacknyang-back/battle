@@ -4,7 +4,7 @@ import {theater,gameNames} from './theater.mjs';
 import {hands} from './hands.mjs';
 import {openStore,packs,safe,today} from './store.mjs';
 import {connect} from './host.mjs';
-import {card,blobOf,save,shapes,kinds} from './cards.mjs';
+import {card,blobOf,save,shapes,kinds,fits} from './cards.mjs';
 import * as night from '../night.mjs';
 import {reel,film} from '../film.mjs';
 import {write,read,players} from '../record.mjs';
@@ -46,20 +46,20 @@ class Night extends HTMLElement{
     this.shade.append(h('style',{},css),this.bar,this.main,this.toastBox);
     this.cat=localStorage.getItem('arena.cat')||'dot';if(!players.includes(this.cat))this.cat='dot';
     addEventListener('keydown',e=>this.keys(e),true);
-    addEventListener('hashchange',()=>this.route());
+    addEventListener('hashchange',()=>{if(location.hash)this.route()});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.show?.wake()});
     this.begin();
   }
   get on(){return document.body.classList.contains('night')}
   async begin(){
-    this.home();
+    const first=location.hash;
+    if(first==='#classic')this.classic();else this.home();
     this.host=await connect();
     this.store=openStore(this.host);await this.store.load();
-    if(!await this.route()&&this.screen==='home')this.home();
+    if(!await this.route(first.startsWith('#r=')||first==='#classic'?first:'')&&this.screen==='home')this.home();
     this.dispatchEvent(new Event('ready'));this.ready=true;
   }
-  async route(){
-    const x=location.hash;
+  async route(x=location.hash){
     if(x==='#classic'){this.classic();return true}
     document.body.classList.add('night');
     if(x.startsWith('#r=')){
@@ -157,13 +157,14 @@ class Night extends HTMLElement{
   // 생중계: AI가 생각하는 동안에도 본다.
   async live({game,cat,tactic,via,model,pack,seed,k=1}){
     const halt=new AbortController(),status=h('p.status',{},'선수를 부르는 중'),echo=h('p.echo'),stopBtn=h('button.stop',{onclick:()=>finish('stop')},'멈추기'),used=h('small.used');
-    const box=h('div.livebox');let id=null,over=false,x=null,t=null,rec=null;
+    const box=h('div.livebox');let id=null,over=false,shown=false,x=null,t=null,rec=null;
     this.page('live',h('div.livebar',{},h('b',{},'생중계'+(pack?' '+k+' / '+pack.n+'판':'')),status,used,stopBtn),echo,box);
     const closePack=async()=>{if(pack){await this.store.add(null,{pack,closed:true})}};
     const finish=async why=>{if(over)return;over=true;halt.abort();if(id)this.host.stop(id).catch(()=>{});if(why==='stop'){await closePack();this.toast('멈췄어요. 부르던 AI도 껐어요.');this.home()}};
     this.quit=()=>{if(!over){over=true;halt.abort();if(id)this.host.stop(id).catch(()=>{});closePack()}};
     const end=async()=>{
-      if(!rec)return;
+      if(!rec||!shown||over)return;
+      over=true;
       const f=film(rec),v=verdict(rec,f),row=await this.store.add(rec,{grudge:f.grudge,sad:v.sad,...(pack?{pack}:{})});
       await this.host.refresh().catch(()=>{});
       if(pack&&k<pack.n){this.quit=null;this.live({game,cat,tactic,via,model,pack,seed:null,k:k+1})}
@@ -173,10 +174,10 @@ class Night extends HTMLElement{
       ({id}=await this.host.start({season:seasonOf(game),via,model,cat,tactic,seed:seed??undefined}));
       for await(const m of this.host.events(id,halt.signal)){
         if(over)return;
-        if(m.type==='open'){x=reel({season:seasonOf(game),seed:m.seed});t=this.show=theater({cat,tactic,label:m.model??model,seed:m.seed,onIdle:()=>{status.textContent='생각하는 중';if(rec){over=true;end()}},onEnd:()=>{over=true;end()}});fill(box,t.root);t.follow(x.beats)}
+        if(m.type==='open'){x=reel({season:seasonOf(game),seed:m.seed});t=this.show=theater({cat,tactic,label:m.model??model,seed:m.seed,onIdle:()=>{status.textContent='생각하는 중'},onEnd:()=>{shown=true;end()}});fill(box,t.root);t.follow(x.beats)}
         if(m.type==='echo')fill(echo,h('b',{},'선수의 복창 '),'“'+m.text+'”');
         if(m.type==='turn'){status.textContent='';used.textContent=m.calls+'번 부름';x.turn(m.turn);t.follow(x.beats)}
-        if(m.type==='done'){rec=m.record;stopBtn.disabled=true;if(!t.playing)t.play()}
+        if(m.type==='done'){rec=m.record;stopBtn.disabled=true;end()}
         if(m.type==='stopped'){over=true;await closePack();const why={limit:'AI 사용량 한도에 걸렸어요. 나중에 다시 해 보세요.',budget:'오늘 정한 호출 한도를 다 썼어요.',login:'AI에 로그인이 필요해요. 터미널에서 그 프로그램을 직접 열어 로그인하세요.',missing:'AI 프로그램을 찾지 못했어요.',stopped:'멈췄어요.'}[m.why]??'AI가 대답하지 못했어요.';this.toast(why);this.home();return}
       }
     }catch(e){if(!over){over=true;this.toast(e.message);this.home()}}
@@ -242,7 +243,7 @@ class Night extends HTMLElement{
       h('div.acts',{},h('button.hot',{onclick:()=>rec.who.kind==='ai'&&this.host?this.setup(game,{again:{via:rec.who.via,tactic:rec.tactic??''}}):rec.who.kind==='human'?this.human(game):this.setup(game)},dead?'복수하러 가기':'한 판 더'),
         h('button',{onclick:()=>this.cards(rec,f)},'카드 만들기'),h('button',{onclick:()=>this.share(rec)},'링크로 보내기'),h('button',{onclick:()=>this.watch(rec,{row})},'다시 보기'),h('button',{onclick:()=>this.challenge(rec)},'같은 운으로 도전')),
       h('section.panel',{},h('h3',{},'점수의 밤길'),h('svg.trail',{viewBox:'0 0 100 40',preserveAspectRatio:'none',role:'img','aria-label':'점수가 '+lift[0]+'점에서 시작해 '+f.end.score+'점으로 끝남'},h('line',{x1:0,x2:100,y1:38-5/16*36,y2:38-5/16*36}),h('path',{d:path,'vector-effect':'non-scaling-stroke'})),h('p.hint',{},'점선이 시작한 5점이에요.')),
-      key.length?h('section.panel',{},h('h3',{},'운이 갈린 순간'),h('p.hint',{},'확률을 정확히 셀 수 있는 것만 적었어요. 주사위는 내 컵만 보고 센 확률이에요.'),h('ul.moments',{},key.map(m=>h('li.'+(m.good?'good':'bad'),{},h('b',{},pct(m.p)),h('span',{},m.round+'라운드, '+words[m.kind]),h('em',{},m.good?'됐다':'안 됐다'),h('button.text',{onclick:()=>{this.watch(rec,{row});this.show.pause();this.show.show(Math.max(0,m.at-3),true)}},'이 장면'))))):null,
+      key.length?h('section.panel',{},h('h3',{},'운이 갈린 순간'),h('p.hint',{},'숫자는 실제로 벌어진 일의 확률이에요. 작을수록 드문 일이에요. 허풍 주사위는 내 컵만 보고 셌어요.'),h('ul.moments',{},key.map(m=>h('li.'+(m.good?'good':'bad'),{},h('b',{},pct(m.p)),h('span',{},m.round+'라운드, '+words[m.kind]),h('em',{},m.good?'좋은 쪽':'나쁜 쪽'),h('button.text',{onclick:()=>{this.watch(rec,{row});this.show.pause();this.show.show(Math.max(0,m.at-3),true)}},'이 장면'))))):null,
       h('section.panel.proof',{},h('h3',{},'운은 진짜인가요?'),h('p',{},'경기 전에 보여 준 봉인 번호와 끝난 뒤 연 씨앗이 맞아요. 누구나 다시 계산할 수 있어요.'),h('dl',{},h('dt',{},'봉인 번호'),h('dd',{},h('code',{},seal(rec.seed))),h('dt',{},'씨앗'),h('dd',{},h('code',{},rec.seed)))),
       this.winner(rec,f),h('button.text',{onclick:()=>this.home()},'처음으로'));
   }
@@ -271,7 +272,7 @@ class Night extends HTMLElement{
   async cards(rec,f){
     const st={kind:f.end.score===0||f.grudge>=18?'grudge':'brag',shape:'tall',tactic:!!rec.tactic},view=h('div.cardview'),opts=h('div.opts');let pic=null;
     const paint=async()=>{pic=await card(rec,f,st);pic.setAttribute('role','img');pic.setAttribute('aria-label','결과 카드 미리보기');fill(view,pic);
-      fill(opts,h('div.seg',{},Object.entries(kinds).map(([k,n])=>h('button'+(st.kind===k?'.on':''),{'aria-pressed':String(st.kind===k),onclick:()=>{st.kind=k;paint()}},n))),h('div.seg',{},Object.keys(shapes).map(k=>h('button'+(st.shape===k?'.on':''),{'aria-pressed':String(st.shape===k),onclick:()=>{st.shape=k;paint()}},k==='tall'?'세로':'가로'))),
+      fill(opts,h('div.seg',{},fits(rec,f).map(k=>[k,kinds[k]]).map(([k,n])=>h('button'+(st.kind===k?'.on':''),{'aria-pressed':String(st.kind===k),onclick:()=>{st.kind=k;paint()}},n))),h('div.seg',{},Object.keys(shapes).map(k=>h('button'+(st.shape===k?'.on':''),{'aria-pressed':String(st.shape===k),onclick:()=>{st.shape=k;paint()}},k==='tall'?'세로':'가로'))),
         rec.tactic?h('label.check',{},h('input',{type:'checkbox',checked:st.tactic,onchange:e=>{st.tactic=e.target.checked;paint()}}),' 작전 넣기'):null,
         h('button.hot.saveCard',{onclick:async()=>save(await blobOf(pic),'arena-'+st.kind+'-'+f.end.score.toFixed(1)+'.png')},'PNG 저장'))};
     const d=h('dialog.carddlg',{},h('h3',{},'결과 카드'),view,opts,h('p.hint',{},'보이는 그대로 저장돼요. 올리기 전에 모델 이름과 작전을 확인하세요.'),h('button.text',{onclick:()=>d.close()},'닫기'));

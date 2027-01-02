@@ -15,7 +15,7 @@ export function theater({cat,tactic='',label='',hide=false,seed,onEnd=()=>{},onI
   const speed=h('select',{'aria-label':'재생 속도'},[1,2,4].map(v=>h('option',{value:v},v+'배속')));
   const bar=h('div.player',{},playBtn,h('button.small',{onclick:()=>{pause();show(at-1,true)},'aria-label':'앞 장면'},'◀'),seek,h('button.small',{onclick:()=>{pause();show(at+1,true)},'aria-label':'다음 장면'},'▶︎|'),speed);
   const root=h('section.theater',{'aria-label':'경기'},hud,h('div.screen',{},stageBox,over),h('div.booth',{},think,meter),caption,bar);
-  let beats=[],times=[],caps=[],at=-1,timer=0,playing=false,draw=null,kind=null,shown=1000,live=false,raf=0;
+  let beats=[],times=[],caps=[],at=-1,timer=0,playing=false,draw=null,kind=null,shown=1000,live=false,raf=0,rested=-1;
   function tick(to){
     cancelAnimationFrame(raf);
     if(still()||document.hidden){shown=to;fishBox.textContent=big(to);return}
@@ -59,10 +59,10 @@ export function theater({cat,tactic='',label='',hide=false,seed,onEnd=()=>{},onI
     seek.value=i;seek.max=beats.length-1;
   }
   function next(){
-    clearTimeout(timer);
+    clearTimeout(timer);timer=0;
     if(!playing)return;
     if(at>=beats.length-1){
-      if(live&&beats.at(-1)?.ev.k!=='end'){onIdle(beats.at(-1));return}
+      if(live&&beats.at(-1)?.ev.k!=='end'){if(rested!==beats.length){rested=beats.length;onIdle(beats.at(-1))}return}
       pause();onEnd();return;
     }
     show(at+1);timer=setTimeout(next,times[at]/+speed.value);

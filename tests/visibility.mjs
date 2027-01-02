@@ -36,7 +36,7 @@ function send(method,params={},sessionId) {
   });
 }
 try {
-  const {targetId}=await send('Target.createTarget',{url:pathToFileURL('dist/Arena.html').href});
+  const {targetId}=await send('Target.createTarget',{url:pathToFileURL('dist/Arena.html').href+'#classic'});
   const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});
   const read=async expression=>(await send('Runtime.evaluate',{expression,returnByValue:true},sessionId)).result.value;
   await send('Target.activateTarget',{targetId});

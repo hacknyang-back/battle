@@ -20,7 +20,7 @@ ctx.on('request',r=>{if(!/^(file:|data:|blob:)/.test(r.url()))external.push(r.ur
 await ctx.route(/^https?:/,r=>r.abort());
 await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.testCopy=t}}}));
 const stats={chrome:b.version(),node:process.version,system:[platform(),release(),cpus()[0].model,Math.round(totalmem()/2**30)+' GiB']};
-const url=pathToFileURL('dist/Arena.html').href;
+const url=pathToFileURL('dist/Arena.html').href+'#classic';
 const shot=async name=>{await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:out+name+'.png',fullPage:true})};
 const click=id=>p.click('#'+id);
 const button=name=>p.getByRole('button',{name,exact:true});

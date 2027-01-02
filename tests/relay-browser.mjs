@@ -53,7 +53,7 @@ async function sendFile(raw){
 }
 const reply=(view,action)=>JSON.stringify({protocol:view.protocol,run_id:view.run_id,decision_id:view.decision_id,action});
 try {
-  await p.goto(pathToFileURL('dist/Arena.html').href);
+  await p.goto(pathToFileURL('dist/Arena.html').href+'#classic');
   await p.check('#motion');
   await click('aiMenu');
   await p.fill('#model','<svg onload=alert(1)>');
@@ -178,7 +178,7 @@ try {
   await start();
   await fill('MOVE_A');
   const second=await ctx.newPage();
-  await second.goto(pathToFileURL('dist/Arena.html').href);
+  await second.goto(pathToFileURL('dist/Arena.html').href+'#classic');
   await second.click('#aiMenu');
   await second.locator('#aiList button').first().click();
   await second.fill('#answer','MOVE_A');
